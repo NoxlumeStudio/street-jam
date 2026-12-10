@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション"><title>STREET JAM | Nox Lume Studio</title><link rel="stylesheet" href="style.css"></head>
+<body><main id="frame"><div id="stage">
+<canvas id="street" width="1200" height="675" aria-label="街の演奏ステージ"></canvas>
+<header><span class="brand">NOX LUME<span> STUDIO</span></span><div class="settings"><button id="mute" aria-pressed="false">音 ON</button><button id="full">全画面</button></div></header>
+<section id="hud" hidden aria-label="プレイ状況"><div class="stats"><div>TIME <strong id="time">75</strong></div><div>SCORE <strong id="score">0</strong></div><div>COLOR <strong id="color">0/9</strong></div></div><div id="tracks"></div><div id="objective"></div><div id="cue"></div><div id="link"></div></section>
+<section id="title" class="screen"><div class="intro"><p class="edition">4 AREAS <b>／</b> 12 STAGES</p><h1>STREET<br><em>JAM</em><span>✦</span></h1><p class="tagline">街を鳴らせ。色を取り戻せ。</p><p class="copy">移動先の光を見て、光が重なる瞬間に演奏。<br>つながる音をたどって、街の通路を開こう。</p><button id="start" class="primary">ステージ選択 <span>✦</span></button></div><div class="title-controls"><b>PLAY GUIDE</b><span>← → / A D　移動</span><span>↑ ↓ / W S　経路</span><span>SPACE　演奏</span></div></section>
+<section id="select" class="screen" hidden aria-label="ステージ選択">
+  <div class="select-panel">
+    <div class="select-heading"><h2>ステージ選択</h2><span id="campaign-count"></span></div>
+    <nav id="area-tabs" aria-label="エリア"></nav>
+    <div class="selection"><div id="stage-list" aria-label="ステージ一覧"></div>
+      <article class="stage-detail"><p id="stage-meta" class="edition"></p><h3 id="stage-name"></h3><p id="stage-theme"></p>
+      <p id="stage-goal"></p><p id="stage-best"></p><button class="primary" id="play-stage">プレイ <span>✦</span></button></article>
+    </div>
+    <button class="secondary" id="back-title">タイトルへ</button>
+  </div>
+</section>
+<section id="results" class="screen" hidden aria-label="リザルト"><div class="result-panel">
+  <p class="edition" id="result-stage"></p><h2 id="result-status" tabindex="-1"></h2>
+  <div id="total"></div><div id="breakdown"></div><div id="result-goal"></div>
+  <div class="result-actions"><button id="retry" class="secondary">リトライ</button><button id="result-map" class="secondary">ステージ選択</button><button id="next-stage" class="primary">次のステージ</button></div>
+</div></section>
+<section id="ending" class="screen" hidden aria-label="エンディング"><div class="result-panel">
+  <p class="edition">FINAL FESTIVAL</p><h2>街がひとつの音になった <span>✦</span></h2>
+  <p>原宿からネオンの街まで、つないだ音がフェスティバルに響いた。</p>
+  <p id="ending-progress"></p><button id="ending-map" class="primary">ステージ選択へ</button>
+</div></section>
+<div id="touch" hidden><div class="pad"><button data-key="left" aria-label="左へ移動">◀</button><button data-key="right" aria-label="右へ移動">▶</button></div><div class="pad"><button data-key="up" aria-label="ショップ側">▲</button><button data-key="down" aria-label="道路側">▼</button><button data-key="play" class="hit">JAM</button></div></div>
+<footer><span>STREET JAM</span><span id="footer-help">← → / A D　移動　　↑ ↓ / W S　経路　　SPACE　演奏</span><span id="district">NOX LUME CITY</span></footer>
+</div></main><aside id="rotate"><div><b>STREET JAM</b><p>端末を横向きにすると<br>プレイできます<br>縦向きの間は一時停止します</p></div></aside><script type="module" src="game.js"></script></body></html>
