@@ -1,31 +1,189 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="description" content="4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション"><title>STREET JAM | Nox Lume Studio</title><link rel="stylesheet" href="style.css"></head>
-<body><main id="frame"><div id="stage">
-<canvas id="street" width="1200" height="675" aria-label="街の演奏ステージ"></canvas>
-<header><span class="brand">NOX LUME<span> STUDIO</span></span><div class="settings"><button id="mute" aria-pressed="false">音 ON</button><button id="full">全画面</button></div></header>
-<section id="hud" hidden aria-label="プレイ状況"><div class="stats"><div>TIME <strong id="time">75</strong></div><div>SCORE <strong id="score">0</strong></div><div>COLOR <strong id="color">0/9</strong></div></div><div id="tracks"></div><div id="objective"></div><div id="cue"></div><div id="link"></div></section>
-<section id="title" class="screen"><div class="intro"><p class="edition">4 AREAS <b>／</b> 12 STAGES</p><h1>STREET<br><em>JAM</em><span>✦</span></h1><p class="tagline">街を鳴らせ。色を取り戻せ。</p><p class="copy">移動先の光を見て、光が重なる瞬間に演奏。<br>つながる音をたどって、街の通路を開こう。</p><button id="start" class="primary">ステージ選択 <span>✦</span></button></div><div class="title-controls"><b>PLAY GUIDE</b><span>← → / A D　移動</span><span>↑ ↓ / W S　経路</span><span>SPACE　演奏</span></div></section>
-<section id="select" class="screen" hidden aria-label="ステージ選択">
-  <div class="select-panel">
-    <div class="select-heading"><h2>ステージ選択</h2><span id="campaign-count"></span></div>
-    <nav id="area-tabs" aria-label="エリア"></nav>
-    <div class="selection"><div id="stage-list" aria-label="ステージ一覧"></div>
-      <article class="stage-detail"><p id="stage-meta" class="edition"></p><h3 id="stage-name"></h3><p id="stage-theme"></p>
-      <p id="stage-goal"></p><p id="stage-best"></p><button class="primary" id="play-stage">プレイ <span>✦</span></button></article>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="description" content="4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション">
+  <meta property="og:title" content="STREET JAM | Nox Lume Studio">
+  <meta property="og:description" content="4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション">
+  <title>STREET JAM | Nox Lume Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@700;800&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="frame">
+    <div id="stage">
+      <canvas id="street" width="1200" height="675" aria-label="街の演奏ステージ"></canvas>
+
+      <header id="topbar">
+        <div class="brand-group">
+          <span class="brand">NOX LUME<span> STUDIO</span></span>
+          <span class="district-tag" id="district">NOX LUME CITY</span>
+        </div>
+        <div class="settings">
+          <button id="pause-btn" hidden aria-label="一時停止" title="一時停止 (ESC)">⏸ 一時停止</button>
+          <button id="mute" aria-pressed="false" title="音量切替">🔊 音 ON</button>
+          <button id="full" title="全画面切替">⛶ 全画面</button>
+        </div>
+      </header>
+
+      <section id="hud" hidden aria-label="プレイ状況">
+        <div class="hud-top">
+          <div class="hud-brand-strip">
+            <span class="hud-logo">STREET<em>JAM</em></span>
+            <span class="hud-stage-label" id="hud-stage">STAGE 01 - FASHION STREET</span>
+          </div>
+          <div class="stats">
+            <div class="stat-box stat-time"><span>TIME</span><strong id="time">01:15</strong></div>
+            <div class="stat-box stat-score"><span>SCORE</span><strong id="score">0000000</strong></div>
+            <div class="stat-box stat-color">
+              <span>COLOR</span><strong id="color">0/9</strong>
+              <i class="color-bar"><b id="color-fill"></b></i>
+            </div>
+          </div>
+        </div>
+
+        <div class="track-bar">
+          <span class="track-label">TRACK »</span>
+          <div id="tracks"></div>
+        </div>
+
+        <div class="mission-stack">
+          <div id="objective"></div>
+          <div id="link"></div>
+        </div>
+
+        <div id="cue"></div>
+      </section>
+
+      <section id="title" class="screen" aria-label="タイトル画面">
+        <div class="intro">
+          <p class="edition">4 AREAS <b>／</b> 12 STAGES <b>／</b> STREET RHYTHM ACTION</p>
+          <h1>STREET<br><em>JAM</em><span class="star">✦</span></h1>
+          <p class="tagline">街を鳴らせ。色を取り戻せ。</p>
+          <p class="copy">モノクロの街を駆け抜け、光が重なる瞬間に演奏。<br>音の組み合わせで音楽が組み上がり、新たな通路が開く。</p>
+          <button id="start" class="primary">ステージ選択 <span>✦</span></button>
+        </div>
+        <div class="title-controls">
+          <b>PLAY GUIDE</b>
+          <div class="guide-row"><kbd>← →</kbd> / <kbd>A D</kbd><span>自由に移動</span></div>
+          <div class="guide-row"><kbd>↑ ↓</kbd> / <kbd>W S</kbd><span>レーン・通路移動</span></div>
+          <div class="guide-row"><kbd>SPACE</kbd><span>ビートに合わせて演奏</span></div>
+          <div class="guide-row"><kbd>ESC</kbd> / <kbd>P</kbd><span>一時停止</span></div>
+        </div>
+      </section>
+
+      <section id="select" class="screen" hidden aria-label="ステージ選択">
+        <div class="select-panel">
+          <div class="select-heading">
+            <div class="heading-left">
+              <span class="kicker">WORLD MAP</span>
+              <h2>ステージ選択</h2>
+            </div>
+            <div class="progress-summary">
+              <span id="campaign-count"></span>
+              <div class="campaign-bar"><b id="campaign-fill"></b></div>
+            </div>
+          </div>
+          <nav id="area-tabs" aria-label="エリア"></nav>
+          <div class="selection">
+            <div id="stage-list" aria-label="ステージ一覧"></div>
+            <article class="stage-detail">
+              <div class="detail-checker" aria-hidden="true"></div>
+              <p id="stage-meta" class="edition"></p>
+              <h3 id="stage-name"></h3>
+              <p id="stage-theme"></p>
+              <p id="stage-goal"></p>
+              <p id="stage-best"></p>
+              <div class="detail-actions">
+                <button class="primary" id="play-stage">プレイ <span>✦</span></button>
+              </div>
+            </article>
+          </div>
+          <div class="select-footer">
+            <button class="secondary" id="back-title">◀ タイトルへ</button>
+            <span class="select-tip">エリア切替で街並みと音楽コンセプトを確認できます</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="pause" class="screen" hidden aria-label="一時停止">
+        <div class="result-panel pause-panel">
+          <div class="panel-checker" aria-hidden="true"></div>
+          <p class="edition" id="pause-stage">STAGE 01</p>
+          <h2 id="pause-heading" tabindex="-1">PAUSED <span>✦</span></h2>
+          <p id="pause-goal" class="pause-goal"></p>
+          <div class="pause-actions">
+            <button id="pause-resume" class="primary">再開 <span>▶</span></button>
+            <button id="pause-retry" class="secondary">リトライ</button>
+            <button id="pause-map" class="secondary">ステージ選択</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="screen" hidden aria-label="リザルト">
+        <div class="result-panel">
+          <div class="panel-checker" aria-hidden="true"></div>
+          <p class="edition" id="result-stage"></p>
+          <h2 id="result-status" tabindex="-1"></h2>
+          <div class="result-hero">
+            <div id="result-rank" class="rank-stamp">S</div>
+            <div class="result-score-wrap">
+              <span class="score-cap">TOTAL SCORE</span>
+              <div id="total"></div>
+            </div>
+          </div>
+          <div id="breakdown"></div>
+          <div id="result-goal"></div>
+          <div class="result-actions">
+            <button id="retry" class="secondary">リトライ</button>
+            <button id="result-map" class="secondary">ステージ選択</button>
+            <button id="next-stage" class="primary">次のステージ</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="ending" class="screen" hidden aria-label="エンディング">
+        <div class="result-panel ending-panel">
+          <div class="panel-checker" aria-hidden="true"></div>
+          <p class="edition">FINAL FESTIVAL COMPLETE</p>
+          <h2>街がひとつの音になった <span>✦</span></h2>
+          <p>原宿からネオンの街まで、つないだ音がフェスティバルに響いた。<br>街の色彩とビートは、いま最高潮に輝いている。</p>
+          <p id="ending-progress"></p>
+          <button id="ending-map" class="primary">ステージ選択へ <span>✦</span></button>
+        </div>
+      </section>
+
+      <div id="touch" hidden>
+        <div class="pad pad-move">
+          <button data-key="left" aria-label="左へ移動">◀</button>
+          <button data-key="right" aria-label="右へ移動">▶</button>
+        </div>
+        <div class="pad pad-act">
+          <div class="pad-lanes">
+            <button data-key="up" aria-label="ショップ・通路側">▲</button>
+            <button data-key="down" aria-label="道路側">▼</button>
+          </div>
+          <button data-key="play" class="hit" aria-label="演奏"><span>JAM</span><small>♪</small></button>
+        </div>
+      </div>
+
+      <footer id="bottom-bar">
+        <span class="footer-brand">STREET JAM</span>
+        <span id="footer-help">← → / A D　移動　／　↑ ↓ / W S　レーン・通路　／　SPACE　演奏　／　ESC　一時停止</span>
+      </footer>
     </div>
-    <button class="secondary" id="back-title">タイトルへ</button>
-  </div>
-</section>
-<section id="results" class="screen" hidden aria-label="リザルト"><div class="result-panel">
-  <p class="edition" id="result-stage"></p><h2 id="result-status" tabindex="-1"></h2>
-  <div id="total"></div><div id="breakdown"></div><div id="result-goal"></div>
-  <div class="result-actions"><button id="retry" class="secondary">リトライ</button><button id="result-map" class="secondary">ステージ選択</button><button id="next-stage" class="primary">次のステージ</button></div>
-</div></section>
-<section id="ending" class="screen" hidden aria-label="エンディング"><div class="result-panel">
-  <p class="edition">FINAL FESTIVAL</p><h2>街がひとつの音になった <span>✦</span></h2>
-  <p>原宿からネオンの街まで、つないだ音がフェスティバルに響いた。</p>
-  <p id="ending-progress"></p><button id="ending-map" class="primary">ステージ選択へ</button>
-</div></section>
-<div id="touch" hidden><div class="pad"><button data-key="left" aria-label="左へ移動">◀</button><button data-key="right" aria-label="右へ移動">▶</button></div><div class="pad"><button data-key="up" aria-label="ショップ側">▲</button><button data-key="down" aria-label="道路側">▼</button><button data-key="play" class="hit">JAM</button></div></div>
-<footer><span>STREET JAM</span><span id="footer-help">← → / A D　移動　　↑ ↓ / W S　経路　　SPACE　演奏</span><span id="district">NOX LUME CITY</span></footer>
-</div></main><aside id="rotate"><div><b>STREET JAM</b><p>端末を横向きにすると<br>プレイできます<br>縦向きの間は一時停止します</p></div></aside><script type="module" src="game.js"></script></body></html>
+  </main>
+
+  <aside id="rotate">
+    <div class="rotate-card">
+      <b>STREET JAM</b>
+      <p>端末を横向きにすると<br>プレイできます<br><span>縦向きの間は一時停止します</span></p>
+    </div>
+  </aside>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>
