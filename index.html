@@ -53,15 +53,23 @@
 
         <div class="mission-stack">
           <div id="link" aria-live="polite"></div>
+          <div id="link-notice" hidden aria-live="polite"></div>
         </div>
 
-        <div class="dock-status-row">
+        <!-- Unified Sightline Target Progress, Live Tutorial Cue & Fever Status right above the Waveform -->
+        <div class="waveform-status-row">
           <div id="now-target" hidden aria-live="polite">
+            <span class="nt-role" id="now-target-role">DRUM</span>
             <strong id="now-target-name">シャッター</strong>
-            <span class="nt-dots" id="now-target-dots"><i></i><i></i><i></i><i></i></span>
+            <span class="nt-progress" id="now-target-progress">RESTORE 0/3</span>
+            <span class="nt-remain" id="now-target-remain">あと3 HIT</span>
+            <span class="nt-dots" id="now-target-dots"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
-          <div id="fever-badge" hidden aria-live="polite">✦ FEVER ×2 ✦</div>
+          <div id="tutorial-cue" hidden aria-live="polite"></div>
+          <div id="fever-badge" hidden aria-live="polite">✦ FEVER ×1.5 ✦</div>
         </div>
+
+        <button type="button" id="skip-finale" hidden class="skip-finale-btn">スキップ ▶</button>
 
         <!-- Unified 5-Button Glowing Waveform Command Dock (← ↓ SPACE ↑ → ONLY) -->
         <div id="wave-dock" hidden aria-label="コマンド波形ドック">
@@ -104,19 +112,34 @@
         </div>
       </section>
 
+      <!-- Route Selection Overlay (Branching Stages Only, Zero Timer Drain) -->
+      <section id="route-select" class="screen" hidden aria-label="演奏ルート選択">
+        <div class="route-panel">
+          <div class="panel-checker" aria-hidden="true"></div>
+          <p class="edition" id="route-stage-meta">STAGE 01 ／ FASHION STREET</p>
+          <h2 id="route-heading" tabindex="-1">演奏ルートを選択 <span>✦</span></h2>
+          <p class="route-sub">選んだルートで演奏する楽器・リズム・楽曲アレンジが変わります</p>
+          <div id="route-cards" class="route-cards" role="radiogroup" aria-label="ルート一覧"></div>
+          <div class="route-actions">
+            <span class="route-key-hint">← → で選択 ／ SPACE・Enter・タップで開始</span>
+            <button type="button" id="route-confirm" class="primary">このルートで演奏 <span>✦</span></button>
+          </div>
+        </div>
+      </section>
+
       <section id="title" class="screen" aria-label="タイトル画面">
         <div class="intro">
           <p class="edition">4 AREAS <b>／</b> 12 STAGES <b>／</b> STREET RHYTHM ACTION</p>
           <h1>STREET<br><em>JAM</em><span class="star">✦</span></h1>
           <p class="tagline">街を鳴らせ。色を取り戻せ。</p>
-          <p class="copy">右から流れてくるコマンドが左の判定枠に重なったら、順番に押すだけ。<br>リズムを決めて、モノクロの街に色と音を取り戻そう。</p>
+          <p class="copy">ルートを選んで街の楽器を演奏しよう。<br>右から流れるコマンドを左の判定枠で押して、モノクロの街に色と音を取り戻そう。</p>
           <button type="button" id="start" class="primary">PLAY <span>✦</span></button>
         </div>
         <div class="title-controls">
           <b>CONTROLS</b>
           <div class="guide-row"><kbd>← ↓ ↑ →</kbd><span>流れてくる矢印を順番に押す</span></div>
           <div class="guide-row"><kbd>SPACE</kbd><span>大きめSPACEノーツで決め！</span></div>
-          <div class="guide-row"><kbd>AUTO</kbd><span>次の楽器へ自動ダッシュ</span></div>
+          <div class="guide-row"><kbd>ROUTE</kbd><span>分岐ステージで演奏ルート選択</span></div>
           <div class="guide-row"><kbd>TOUCH</kbd><span>スマホは下のボタンをタップ</span></div>
         </div>
       </section>
@@ -143,6 +166,7 @@
               <p id="stage-theme"></p>
               <p id="stage-goal"></p>
               <p id="stage-best"></p>
+              <p id="stage-routes" hidden></p>
               <div class="detail-actions">
                 <button type="button" class="primary" id="play-stage">プレイ <span>✦</span></button>
               </div>
@@ -176,14 +200,17 @@
           <div class="result-hero">
             <div id="result-rank" class="rank-stamp">S</div>
             <div class="result-score-wrap">
-              <span class="score-cap">TOTAL SCORE</span>
+              <span class="score-cap">TOTAL SCORE <em id="result-new-best" hidden>NEW BEST!</em></span>
               <div id="total"></div>
+              <div id="result-route-line" class="result-route-line"></div>
             </div>
           </div>
-          <div id="breakdown"></div>
+          <div id="breakdown" class="result-breakdown"></div>
+          <div id="result-next-rank" class="result-next-rank"></div>
           <div id="result-goal"></div>
           <div class="result-actions">
             <button type="button" id="retry" class="secondary">リトライ</button>
+            <button type="button" id="try-route" class="secondary route-alt-btn" hidden>別ルートに挑戦</button>
             <button type="button" id="result-map" class="secondary">ステージ選択</button>
             <button type="button" id="next-stage" class="primary">次のステージ</button>
           </div>
@@ -207,7 +234,7 @@
       </footer>
     </div>
 
-    <!-- Smartphone Ergonomic Controller (Portrait Bottom Deck + Landscape Floating Overlay) -->
+    <!-- Legacy Touch Placeholder (kept hidden; direct 5-button waveform dock serves mobile cleanly) -->
     <div id="touch" hidden aria-label="スマホ操作パッド">
       <div class="touch-left">
         <div class="touch-lanes">

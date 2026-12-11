@@ -606,7 +606,7 @@ export class Music {
 
   // --- Sequencer step ---
 
-  schedule(i, t, parts, config, liveLinks) {
+  schedule(i, t, parts, config, liveLinks, routeStyle = '') {
     if (!this.bus || !this.ctx) return;
 
     const bar = config.beatsPerBar * 4;
@@ -617,7 +617,15 @@ export class Music {
       ? Math.floor((barIndex * config.sections.length) / config.loopBars)
       : 0;
     const section = config.sections?.[sectionIndex];
-    const p = this._profileFor(config, sectionIndex);
+    const baseProfile = this._profileFor(config, sectionIndex);
+    // Subtle route-flavored arrangement coloration (Club/Boss = punchier/brighter off-beat drive, Pop = sparkly melody, Mellow = warmer lush groove)
+    const p = routeStyle === 'club'
+      ? { ...baseProfile, kickGain: baseProfile.kickGain * 1.1, bassFilter: baseProfile.bassFilter * 1.22, duck: Math.min(0.54, baseProfile.duck + 0.08) }
+      : routeStyle === 'boss'
+        ? { ...baseProfile, synthType: 'square', bassFilter: baseProfile.bassFilter * 1.35, leadBright: baseProfile.leadBright * 1.15 }
+        : routeStyle === 'mellow'
+          ? { ...baseProfile, synthFilter: baseProfile.synthFilter * 0.82, reverbSend: Math.min(0.38, baseProfile.reverbSend + 0.08) }
+          : baseProfile;
     const root = config.tonic + offset;
     this.currentRoot = root;
     this.currentChord = chord;
@@ -638,9 +646,9 @@ export class Music {
       this._kick(t, p, parts.DRUM ? 1.05 : 0.72);
       if (parts.DRUM) this.roleLevels.DRUM = 1;
     }
-    if (config.hat.includes(b)) {
-      const open = p.openHat.includes(b) && (parts.DRUM || parts.PERC);
-      this._hat(t, p, open, parts.DRUM ? 0.075 : 0.045);
+    if (config.hat.includes(b) || (routeStyle === 'club' && (b === 3 || b === 11))) {
+      const open = (p.openHat.includes(b) || (routeStyle === 'club' && b === 10)) && (parts.DRUM || parts.PERC);
+      this._hat(t, p, open, parts.DRUM ? 0.078 : 0.046);
     }
 
     // DRUM part (A = standard punchy groove, B = syncopated rim/fill groove)
@@ -650,11 +658,11 @@ export class Music {
         this._snare(t, p, v, 1.0);
         this.roleLevels.DRUM = 1;
       }
-      if (p.breakGhost && (b === 7 || b === 9 || b === 15)) {
-        this._snare(t, p, 1, 0.42);
+      if ((p.breakGhost || routeStyle === 'boss') && (b === 7 || b === 9 || b === 15)) {
+        this._snare(t, p, 1, 0.44);
       }
-      if ((v ? [3, 10, 14] : [7, 15]).includes(b)) {
-        this._kick(t, p, 0.62);
+      if ((v || routeStyle === 'club' ? [3, 10, 14] : [7, 15]).includes(b)) {
+        this._kick(t, p, 0.64);
         this.roleLevels.DRUM = Math.max(this.roleLevels.DRUM, 0.78);
       }
     }
@@ -675,7 +683,7 @@ export class Music {
     // SYNTH part (A = rich chord stabs, B = shimmering rhythmic arpeggio)
     if (parts.SYNTH) {
       const v = parts.SYNTH.variant ? 1 : 0;
-      if (p.chipArp || v) {
+      if (p.chipArp || v || routeStyle === 'chip') {
         if (b % 2 === 0) {
           const note = chord[(b / 2 + barIndex) % chord.length];
           this._auxSparkle(t, root + 12 + note, 1);
@@ -706,7 +714,7 @@ export class Music {
     // PERC part
     if (parts.PERC) {
       const v = parts.PERC.variant ? 1 : 0;
-      if (b % 4 === (v ? 1 : 3) || (v && b === 14)) {
+      if (b % 4 === (v ? 1 : 3) || ((v || routeStyle === 'club') && b === 14)) {
         this._perc(t, p, v);
         this.roleLevels.PERC = 1;
       }
@@ -715,7 +723,7 @@ export class Music {
     // VOICE part (formant vocal chops locked to chord)
     if (parts.VOICE) {
       const v = parts.VOICE.variant ? 1 : 0;
-      if (b === 7 || b === bar - 1 || (v && b === 11)) {
+      if (b === 7 || b === bar - 1 || ((v || routeStyle === 'club' || routeStyle === 'boss') && b === 11)) {
         const interval = b === 7 ? chord[2] : b === 11 ? chord[1] : 0;
         this._voiceChop(t, root + 12 + interval, v);
         this.roleLevels.VOICE = 1;

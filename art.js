@@ -46,7 +46,17 @@ const buildingSets = [
 ];
 const stagePrefix = number => (number === 1 ? '' : 'stage-' + String(number).padStart(2, '0') + '/');
 
-assetOverrides.player = { enabled: true, src: 'assets/aistudio/player_545a8640.webp' };
+assetOverrides.player = {
+  enabled: true,
+  src: 'assets/aistudio/player_545a8640.webp',
+  fallbackSrc: 'assets/player.webp'
+};
+// Future P3 optional animation frame slots (drop-in ready without code changes)
+assetOverrides.playerPoses = {
+  run: null,
+  hit: null,
+  clear: null
+};
 assetOverrides.spark = { enabled: true };
 
 for (const { name, stages, count, roadStart } of buildingSets) {
@@ -83,70 +93,77 @@ for (const [file, keys, imageOffsetY] of doorAssets) {
   for (const key of keys) assetOverrides[key] = { enabled: true, src: 'assets/' + file, imageOffsetY };
 }
 
+// Each HD override declares its guaranteed official 110-asset fallback so no gray placeholder ever appears!
 const propAssets = [
   ['shutter-pop.webp', ['shutter', 'shutter-east', 'stage-02/a', 'stage-03/h']],
   ['neon-pop.webp', ['neon', 'neon-east', 'stage-12/b']],
-  ['aistudio/vending-pop_11c5eb10.webp', ['machine']],
+  ['aistudio/vending-pop_11c5eb10.webp', ['machine'], 'vending-pop.webp'],
   ['manhole-pop.webp', ['cover']],
   ['window-pop.webp', ['window', 'window-east']],
-  ['aistudio/walker-pop_681c28b7.webp', ['walker']],
-  ['aistudio/accessory-stand_11d8b6a9.webp', ['stage-02/b']],
+  ['aistudio/walker-pop_681c28b7.webp', ['walker'], 'walker-pop.webp'],
+  ['aistudio/accessory-stand_11d8b6a9.webp', ['stage-02/b'], 'accessory-stand.webp'],
   ['percussion-pop.webp', ['stage-02/c', 'stage-03/g']],
   ['speaker-ribbon.webp', ['stage-02/d']],
   ['musicbox-pop.webp', ['stage-02/e']],
-  ['aistudio/vendor-pop_2005e46a.webp', ['stage-02/f', 'stage-03/f']],
-  ['aistudio/chorus-pop_863f096c.webp', ['stage-02/g', 'stage-03/e', 'stage-12/i']],
+  ['aistudio/vendor-pop_2005e46a.webp', ['stage-02/f', 'stage-03/f'], 'vendor-pop.webp'],
+  ['aistudio/chorus-pop_863f096c.webp', ['stage-02/g', 'stage-03/e', 'stage-12/i'], 'chorus-pop.webp'],
   ['light-market.webp', ['stage-02/h']],
-  ['aistudio/synth-candy_6aa41645.webp', ['stage-03/a']],
+  ['aistudio/synth-candy_6aa41645.webp', ['stage-03/a'], 'synth-candy.webp'],
   ['bass-candy.webp', ['stage-03/b', 'stage-03/c']],
   ['keyboard-candy.webp', ['stage-03/d']],
   ['shutter-underground.webp', ['stage-07/a', 'stage-09/c']],
   ['bass-graffiti.webp', ['stage-07/b', 'stage-08/e']],
   ['percussion-paint.webp', ['stage-07/c']],
-  ['aistudio/synth-underground_74ec2f84.webp', ['stage-07/d', 'stage-09/d']],
+  ['aistudio/synth-underground_74ec2f84.webp', ['stage-07/d', 'stage-09/d'], 'synth-underground.webp'],
   ['melody-graffiti.webp', ['stage-07/e', 'stage-08/c']],
-  ['aistudio/mc-underground_9afd2542.webp', ['stage-07/f', 'stage-09/f']],
-  ['aistudio/light-underground_70a44e70.webp', ['stage-07/g', 'stage-08/g', 'stage-09/h']],
+  ['aistudio/mc-underground_9afd2542.webp', ['stage-07/f', 'stage-09/f'], 'mc-underground.webp'],
+  ['aistudio/light-underground_70a44e70.webp', ['stage-07/g', 'stage-08/g', 'stage-09/h'], 'light-underground.webp'],
   ['skate-ramp.webp', ['stage-08/a']],
-  ['aistudio/synth-skate_6294ecf6.webp', ['stage-08/b']],
+  ['aistudio/synth-skate_6294ecf6.webp', ['stage-08/b'], 'synth-skate.webp'],
   ['percussion-metal.webp', ['stage-08/d', 'stage-09/g']],
   ['pa-underground.webp', ['stage-08/f', 'stage-09/e']],
   ['subwoofer-a.webp', ['stage-09/a']],
   ['subwoofer-b.webp', ['stage-09/b']],
   ['coin-slot.webp', ['stage-04/a']],
-  ['aistudio/arcade-pixel_584bf975.webp', ['stage-04/b']],
-  ['aistudio/arcade-boss_9b932ae0.webp', ['stage-04/c']],
+  ['aistudio/arcade-pixel_584bf975.webp', ['stage-04/b'], 'arcade-pixel.webp'],
+  ['aistudio/arcade-boss_9b932ae0.webp', ['stage-04/c'], 'arcade-boss.webp'],
   ['arcade-sound.webp', ['stage-04/d']],
-  ['aistudio/walker-arcade_8b2a5f01.webp', ['stage-04/e']],
+  ['aistudio/walker-arcade_8b2a5f01.webp', ['stage-04/e'], 'walker-arcade.webp'],
   ['rhythm-arcade.webp', ['stage-04/f']],
-  ['aistudio/display-retro_fed4e76e.webp', ['stage-04/g']],
-  ['aistudio/drum-retro_4ee4392b.webp', ['stage-05/a', 'stage-05/c', 'stage-06/a']],
+  ['aistudio/display-retro_fed4e76e.webp', ['stage-04/g'], 'display-retro.webp'],
+  ['aistudio/drum-retro_4ee4392b.webp', ['stage-05/a', 'stage-05/c', 'stage-06/a'], 'drum-retro.webp'],
   ['bass-retro.webp', ['stage-05/b', 'stage-05/f', 'stage-06/b']],
   ['keyboard-disco.webp', ['stage-05/d']],
   ['turntable-retro.webp', ['stage-05/e']],
-  ['aistudio/chorus-retro_9cb2738b.webp', ['stage-05/g', 'stage-06/e']],
-  ['aistudio/synth-funk_d5a2565f.webp', ['stage-06/c']],
+  ['aistudio/chorus-retro_9cb2738b.webp', ['stage-05/g', 'stage-06/e'], 'chorus-retro.webp'],
+  ['aistudio/synth-funk_d5a2565f.webp', ['stage-06/c'], 'synth-funk.webp'],
   ['speaker-retro.webp', ['stage-06/d']],
   ['dance-pad.webp', ['stage-06/f']],
   ['light-disco.webp', ['stage-06/g']],
   ['bass-neon-pink.webp', ['stage-10/a']],
   ['bass-neon-cyan.webp', ['stage-10/c']],
-  ['aistudio/controller-neon_27ba3805.webp', ['stage-10/b', 'stage-11/g', 'stage-12/g']],
+  ['aistudio/controller-neon_27ba3805.webp', ['stage-10/b', 'stage-11/g', 'stage-12/g'], 'controller-neon.webp'],
   ['drum-neon.webp', ['stage-10/d', 'stage-11/a', 'stage-11/d']],
   ['synth-neon-pa.webp', ['stage-10/e', 'stage-10/f']],
   ['harmony-neon.webp', ['stage-10/g']],
-  ['aistudio/display-cyber_affaa222.webp', ['stage-11/b']],
+  ['aistudio/display-cyber_affaa222.webp', ['stage-11/b'], 'display-cyber.webp'],
   ['tower-signal.webp', ['stage-11/c']],
   ['amplifier-cyber.webp', ['stage-11/e', 'stage-12/f']],
   ['tower-relay.webp', ['stage-11/f']],
   ['shutter-festival.webp', ['stage-12/a']],
-  ['aistudio/arcade-festival_f468a532.webp', ['stage-12/c']],
+  ['aistudio/arcade-festival_f468a532.webp', ['stage-12/c'], 'arcade-festival.webp'],
   ['rail-festival.webp', ['stage-12/d']],
   ['pa-festival.webp', ['stage-12/e']],
-  ['aistudio/vocalist-festival_72d21d76.webp', ['stage-12/h']]
+  ['aistudio/vocalist-festival_72d21d76.webp', ['stage-12/h'], 'vocalist-festival.webp']
 ];
-for (const [file, keys] of propAssets) {
-  for (const key of keys) assetOverrides[key] = { enabled: true, src: 'assets/' + file };
+for (const [file, keys, fallback] of propAssets) {
+  for (const key of keys) {
+    assetOverrides[key] = {
+      enabled: true,
+      src: 'assets/' + file,
+      ...(fallback ? { fallbackSrc: 'assets/' + fallback } : {})
+    };
+  }
 }
 assetOverrides['stage-03/b'].propTag = 'グミ';
 assetOverrides['stage-03/c'].propTag = 'ソーダ';
@@ -327,18 +344,34 @@ function stageArt(stage) {
     spark: graphic('spark', 110, 110, 8, spark, { ox: -55, oy: -55, ...assetOverrides.spark })
   };
 
+  const queueImage = (path, fallbackSrc) => {
+    if (!path || images.has(path)) return;
+    const im = new Image();
+    im.decoding = 'async';
+    if (fallbackSrc && fallbackSrc !== path) {
+      im.onerror = () => {
+        im.onerror = null;
+        im.src = fallbackSrc;
+      };
+    }
+    im.src = path;
+    images.set(path, im);
+  };
+
   for (const v of [art.sky, art.street, ...art.buildings, ...Object.values(art.props), ...art.doors, art.player, art.spark]) {
     if (!v.enabled) continue;
-    for (const path of [v.src, v.dullSrc].filter(Boolean)) {
-      if (!images.has(path)) {
-        const im = new Image();
-        im.src = path;
-        images.set(path, im);
-      }
-    }
+    queueImage(v.src, v.fallbackSrc);
+    if (v.dullSrc) queueImage(v.dullSrc, v.fallbackSrc);
+  }
+  for (const posePath of Object.values(assetOverrides.playerPoses || {})) {
+    if (posePath) queueImage(posePath, assetOverrides.player.fallbackSrc);
   }
   cachedArt.set(stage, art);
   return art;
+}
+
+export function preloadStageArt(stage) {
+  if (stage) stageArt(stage);
 }
 
 // --- Fallback vector helpers ---
@@ -395,11 +428,18 @@ function street(g, length) {
   box(g, 0, 72, length, 251, '#373245');
   box(g, 0, 177, length, 4, '#dfb57a');
 }
-function prop(g, { role, variant }, w, h) {
-  const c = palette[(roles.indexOf(role) + variant) % palette.length];
-  box(g, 0, 0, w, h, '#201a2a');
-  box(g, 4, 4, w - 8, h - 8, c);
-  label(g, role, w / 2, h / 2 + 6, 16, '#211a2c', 'center');
+function prop(g, { role }, w, h) {
+  // Subtle translucent outline while async asset decodes (never an opaque gray labeled debug box!)
+  const c = roleColors[role] || '#ff5ca3';
+  g.save();
+  g.globalAlpha = 0.28;
+  roundRectPath(g, 2, 2, w - 4, h - 4, 8);
+  g.fillStyle = '#181128';
+  g.fill();
+  g.strokeStyle = c;
+  g.lineWidth = 2;
+  g.stroke();
+  g.restore();
 }
 function door(g, w, h) {
   box(g, 0, 0, w, h, '#292138');
@@ -645,7 +685,7 @@ function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
 
   // Check if any note is currently inside the sweet spot at the Judgment Circle
   let sweetNote = null;
-  const sweetWin = Math.max(0.13, beat * 0.27);
+  const sweetWin = state.stage.chart?.perfectWin ?? Math.max(0.12, beat * 0.26);
   if (state.mode === 'play' && state.finaleAt === undefined && state.notes?.length) {
     for (const n of state.notes) {
       if (n.hit || n.missed) continue;
@@ -1122,22 +1162,39 @@ function drawJudgment(g, sx, sy, feedback, streak, time) {
   g.fillStyle = grad;
   g.fillText(text, 0, 0);
 
-  // Combo badge right underneath on streaks >= 2
-  if (!feedback.detail && streak >= 2 && (isPerfect || isGood)) {
+  // Timing bias tag (EARLY / LATE) shown strictly from real player input timestamps (never on unhit misses!)
+  if (feedback.timing) {
+    const isEarly = feedback.timing === 'EARLY';
+    const tagY = -30;
+    const tagText = feedback.timing;
+    g.font = '900 13px "Archivo Black", system-ui, sans-serif';
+    const tw = g.measureText(tagText).width + 16;
+    roundRectPath(g, -tw / 2, tagY - 10, tw, 20, 5);
+    g.fillStyle = '#140c24ee';
+    g.fill();
+    g.strokeStyle = isEarly ? '#48f3ff' : '#ff9248';
+    g.lineWidth = 2;
+    g.stroke();
+    g.fillStyle = isEarly ? '#7ef8ff' : '#ffb86c';
+    g.fillText(tagText, 0, tagY + 1);
+  }
+
+  // Combo badge or sub-detail right underneath
+  if (feedback.detail) {
+    g.font = '900 15px "M PLUS Rounded 1c", system-ui, sans-serif';
+    g.strokeStyle = '#160d24';
+    g.lineWidth = 5;
+    g.strokeText(feedback.detail, 0, 29);
+    g.fillStyle = '#fff570';
+    g.fillText(feedback.detail, 0, 29);
+  } else if (streak >= 2 && (isPerfect || isGood)) {
     g.font = '900 18px "Archivo Black", Impact, system-ui, sans-serif';
     const comboText = `COMBO ×${streak}`;
     g.strokeStyle = '#160d24';
     g.lineWidth = 6;
     g.strokeText(comboText, 0, 29);
-    g.fillStyle = '#fff570';
+    g.fillStyle = streak >= 5 ? '#fff570' : '#7ef8ff';
     g.fillText(comboText, 0, 29);
-  } else if (feedback.detail) {
-    g.font = '900 15px "M PLUS Rounded 1c", system-ui, sans-serif';
-    g.strokeStyle = '#160d24';
-    g.lineWidth = 5;
-    g.strokeText(feedback.detail, 0, 27);
-    g.fillStyle = '#ffd6e8';
-    g.fillText(feedback.detail, 0, 27);
   }
   g.restore();
 }
@@ -1179,8 +1236,11 @@ function drawOffscreenPointer(g, targetObj, cam, viewW, pulse) {
 }
 
 export function render(g, state) {
-  // Always reset canvas transform & state cleanly every frame (prevents any transform accumulation)
-  g.setTransform(1, 0, 0, 1, 0, 0);
+  // Always reset canvas transform cleanly with DPR scaling (sharp HiDPI sprites, identical 1200x675 logical space)
+  const dpr = g.canvas && g.canvas.width > 0 ? g.canvas.width / W : 1;
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  g.imageSmoothingEnabled = true;
+  if ('imageSmoothingQuality' in g) g.imageSmoothingQuality = 'high';
   g.globalAlpha = 1;
   g.filter = 'none';
   g.setLineDash([]);
@@ -1328,18 +1388,40 @@ export function render(g, state) {
     });
   }
 
-  // Player Heroine with continuous 2.5D depth scaling & exhilarating anime snap-dash afterimages
+  // Player Heroine with expressive state-driven motion (idle, dash, turn, hit, perfect, combo, restore, link, clear)
   const playerSprite = art.player;
   if (!isShowcase) {
     const isDashing = !!state.dash;
     const isMoving = move !== 0 || isDashing;
+    const isFinaleClear = mode === 'finale' && state.clear;
+    const isFever = (state.streak ?? 0) >= 5;
     const stride = isMoving ? Math.abs(Math.sin(time * 16)) : 0;
     const hitPop = Math.max(0, state.hitAnim ?? 0);
+    const restorePop = Math.max(0, state.restoreAnim ?? 0);
+    const turnPop = Math.max(0, state.turnAnim ?? 0);
     const laneHop = Math.max(0, state.laneHop ?? 0);
-    const hopY = (Math.sin(laneHop * Math.PI) * 26 + (isDashing ? 10 : stride * 7) + pulse * (state.boost > 0 ? 7 : isMoving ? 3 : 2.5) + hitPop * 9) * pDepth;
-    const lean = isDashing ? facing * 0.16 : isMoving ? move * 0.085 : Math.sin(phase * Math.PI * 2) * 0.015;
-    const sx = (facing < 0 ? -1 : 1) * pDepth * (1 + hitPop * 0.09 + (isDashing ? 0.08 : -stride * 0.03));
-    const sy = pDepth * (1 + hitPop * 0.09 + (isDashing ? -0.04 : stride * 0.045));
+    const clearBounce = isFinaleClear ? Math.abs(Math.sin(phase * Math.PI)) * 18 : 0;
+    const grooveBounce = pulse * (isFever ? 7.5 : state.boost > 0 ? 6 : isMoving ? 3 : 3.2);
+    const hopY = (Math.sin(laneHop * Math.PI) * 26 + (isDashing ? 10 : stride * 7) + grooveBounce + hitPop * 10 + restorePop * 16 + clearBounce) * pDepth;
+    const lean = isDashing
+      ? facing * 0.15
+      : isMoving
+        ? move * 0.08
+        : isFinaleClear
+          ? Math.sin(phase * Math.PI * 2) * 0.07
+          : hitPop > 0.15
+            ? -facing * hitPop * 0.06
+            : Math.sin(phase * Math.PI * 2) * (isFever ? 0.032 : 0.018);
+    // Natural squash-stretch without distorting artwork proportions
+    const turnSquash = 1 - Math.sin(turnPop * Math.PI) * 0.22;
+    const sx = (facing < 0 ? -1 : 1) * pDepth * turnSquash * (1 + hitPop * 0.065 + restorePop * 0.08 + (isDashing ? 0.05 : -stride * 0.025));
+    const sy = pDepth * (1 + hitPop * 0.07 + restorePop * 0.09 + (isDashing ? -0.03 : stride * 0.035));
+
+    // Optional P3 animation pose swap hook (uses official HD player.webp by default)
+    const poseKey = isFinaleClear ? 'clear' : isDashing ? 'run' : hitPop > 0.25 ? 'hit' : null;
+    const activePlayerSprite = poseKey && assetOverrides.playerPoses?.[poseKey]
+      ? { ...playerSprite, src: assetOverrides.playerPoses[poseKey] }
+      : playerSprite;
 
     queue.push({
       z: lane === 1 ? 7 : lane === 2 ? 3.8 : 5,
@@ -1358,7 +1440,7 @@ export function render(g, state) {
             const gVpy = visualGroundY(gh.py);
             g.save();
             g.globalAlpha = (1 - age) * 0.42;
-            drawSprite(g, playerSprite, gh.x + playerSprite.ox, gVpy + playerSprite.oy - 8 * gDepth, 1, {
+            drawSprite(g, activePlayerSprite, gh.x + playerSprite.ox, gVpy + playerSprite.oy - 8 * gDepth, 1, {
               scaleX: (gh.facing < 0 ? -1 : 1) * gDepth * 1.04,
               scaleY: gDepth * 0.97,
               rotate: gh.facing * 0.14,
@@ -1369,25 +1451,26 @@ export function render(g, state) {
           }
         }
 
-        // Depth-scaled ground contact shadow & neon sneaker aura
-        const shScale = Math.max(0.62, 1 - hopY / 110) * pDepth;
+        // Depth-scaled ground contact shadow & state-reactive rhythm aura
+        const shScale = Math.max(0.62, 1 - hopY / 115) * pDepth;
         oval(g, x, vpy + 3, 35 * shScale, 8 * shScale, 'rgba(18, 9, 34, 0.46)');
-        if (state.boost > 0 || hitPop > 0.1 || isDashing) {
+        if (state.boost > 0 || hitPop > 0.1 || restorePop > 0.1 || isDashing || isFever || isFinaleClear) {
           g.save();
-          g.strokeStyle = isDashing ? '#5cf7ff' : '#ff6ad5';
-          g.lineWidth = 2.5;
-          g.globalAlpha = Math.max(state.boost * 4, hitPop, isDashing ? 0.85 : 0);
+          const auraCol = restorePop > 0.1 || isFinaleClear ? '#ffe95c' : isDashing ? '#5cf7ff' : isFever ? '#dcff54' : '#ff6ad5';
+          g.strokeStyle = auraCol;
+          g.lineWidth = restorePop > 0.1 ? 3.5 : isFever ? 3 : 2.4;
+          g.globalAlpha = Math.min(1, Math.max(state.boost * 3, hitPop, restorePop, isDashing ? 0.85 : 0, isFever ? 0.45 + pulse * 0.45 : 0, isFinaleClear ? 0.85 : 0));
           g.beginPath();
-          g.ellipse(x, vpy + 2, (42 + pulse * 8) * pDepth, 10 * pDepth, 0, 0, Math.PI * 2);
+          g.ellipse(x, vpy + 2, (42 + pulse * 9 + restorePop * 18) * pDepth, (10 + restorePop * 4) * pDepth, 0, 0, Math.PI * 2);
           g.stroke();
           g.restore();
         }
-        drawSprite(g, playerSprite, x + playerSprite.ox, vpy + playerSprite.oy - hopY, 1, {
+        drawSprite(g, activePlayerSprite, x + playerSprite.ox, vpy + playerSprite.oy - hopY, 1, {
           scaleX: sx,
           scaleY: sy,
           rotate: lean,
-          glow: isDashing ? '#5cf7ff' : hitPop > 0.15 ? '#fff275' : '#ff69c8',
-          glowStrength: isDashing ? 0.7 : hitPop > 0.15 ? 0.85 : 0.25 + pulse * 0.18
+          glow: restorePop > 0.1 || isFinaleClear ? '#ffe95c' : isDashing ? '#5cf7ff' : hitPop > 0.15 ? '#fff275' : isFever ? '#dcff54' : '#ff69c8',
+          glowStrength: restorePop > 0.1 ? 0.95 : isDashing ? 0.7 : hitPop > 0.15 ? 0.85 : isFever ? 0.48 + pulse * 0.3 : 0.25 + pulse * 0.18
         });
       }
     });
@@ -1544,15 +1627,39 @@ export function render(g, state) {
   drawWaveformDock(g, state, phase, pulse, beatEnergy, area.color, sat);
 
   if (mode === 'finale') {
+    const isGrand = state.stage.number === 12 && state.clear;
     g.save();
     const fGrad = g.createLinearGradient(0, 0, W, H);
-    fGrad.addColorStop(0, '#ff52b833');
-    fGrad.addColorStop(0.5, '#4ef4ff22');
-    fGrad.addColorStop(1, '#d9fa5433');
-    g.globalAlpha = 0.25 + pulse * 0.45;
+    fGrad.addColorStop(0, isGrand ? '#ff4fa844' : '#ff52b82a');
+    fGrad.addColorStop(0.5, isGrand ? '#ffe95c33' : '#4ef4ff22');
+    fGrad.addColorStop(1, isGrand ? '#48f3ff44' : '#d9fa542a');
+    g.globalAlpha = 0.22 + pulse * (isGrand ? 0.42 : 0.32);
     g.fillStyle = fGrad;
     g.fillRect(0, 0, W, H);
     g.restore();
+
+    // Non-intrusive musical celebration banner cleanly showcasing the completed street & song
+    if (state.clear) {
+      const bannerTitle = isGrand
+        ? '✦ ALL 4 DISTRICTS UNITED — FINAL FESTIVAL ✦'
+        : `✦ ${state.selectedRoute ? state.selectedRoute.name + ' COMPLETE' : 'STAGE CLEAR'} — FULL MIX LIVE ✦`;
+      g.save();
+      g.font = '900 18px "Archivo Black", "M PLUS Rounded 1c", system-ui, sans-serif';
+      const tw = Math.min(W - 80, g.measureText(bannerTitle).width + 44);
+      const bx = W / 2 - tw / 2;
+      const by = 520;
+      roundRectPath(g, bx, by, tw, 40, 10);
+      g.fillStyle = 'rgba(18, 11, 34, 0.88)';
+      g.fill();
+      g.strokeStyle = isGrand ? '#ffe95c' : '#dcff54';
+      g.lineWidth = 2.4;
+      g.stroke();
+      g.fillStyle = '#ffffff';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText(bannerTitle, W / 2, by + 20);
+      g.restore();
+    }
   }
 
   if (mode === 'play' && state.finaleAt === undefined) {
