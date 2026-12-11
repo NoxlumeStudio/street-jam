@@ -20,9 +20,13 @@ app.use((req, res, next) => {
   if (blockedFiles.has(req.path)) {
     return res.status(404).end();
   }
+  if (req.path === '/' || /\.(html|js|css)$/i.test(req.path)) {
+    res.setHeader('Cache-Control', 'no-store');
+  }
   next();
 });
 
+app.use(express.static(path.join(__dirname, 'public'), { dotfiles: 'ignore' }));
 app.use(express.static(__dirname, { dotfiles: 'ignore' }));
 
 app.get('/', (_req, res) => {

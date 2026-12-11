@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="description" content="4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション">
   <meta property="og:title" content="STREET JAM | Nox Lume Studio">
   <meta property="og:description" content="4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション">
@@ -23,9 +23,10 @@
           <span class="district-tag" id="district">NOX LUME CITY</span>
         </div>
         <div class="settings">
-          <button id="pause-btn" hidden aria-label="一時停止" title="一時停止 (ESC)">⏸ 一時停止</button>
-          <button id="mute" aria-pressed="false" title="音量切替">🔊 音 ON</button>
-          <button id="full" title="全画面切替">⛶ 全画面</button>
+          <button type="button" id="guide-toggle" hidden aria-pressed="true" title="ガイド表示切替">✦ ガイド</button>
+          <button type="button" id="pause-btn" hidden aria-label="一時停止" title="一時停止 (ESC)">⏸</button>
+          <button type="button" id="mute" aria-pressed="false" title="音量切替">🔊</button>
+          <button type="button" id="full" title="全画面切替">⛶</button>
         </div>
       </header>
 
@@ -51,11 +52,56 @@
         </div>
 
         <div class="mission-stack">
-          <div id="objective"></div>
-          <div id="link"></div>
+          <div id="link" aria-live="polite"></div>
         </div>
 
-        <div id="cue"></div>
+        <div class="dock-status-row">
+          <div id="now-target" hidden aria-live="polite">
+            <strong id="now-target-name">シャッター</strong>
+            <span class="nt-dots" id="now-target-dots"><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div id="fever-badge" hidden aria-live="polite">✦ FEVER ×2 ✦</div>
+        </div>
+
+        <!-- Unified 5-Button Glowing Waveform Command Dock (← ↓ SPACE ↑ → ONLY) -->
+        <div id="wave-dock" hidden aria-label="コマンド波形ドック">
+          <div class="wave-orbs">
+            <button type="button" class="wave-orb orb-0" id="orb-0" data-lane="0" aria-label="左矢印キー">
+              <span class="orb-circle">
+                <i class="orb-beat-ring" id="ring-0" aria-hidden="true"></i>
+                <b>←</b>
+              </span>
+            </button>
+
+            <button type="button" class="wave-orb orb-1" id="orb-1" data-lane="1" aria-label="下矢印キー">
+              <span class="orb-circle">
+                <i class="orb-beat-ring" id="ring-1" aria-hidden="true"></i>
+                <b>↓</b>
+              </span>
+            </button>
+
+            <button type="button" class="wave-orb orb-2 orb-space" id="orb-2" data-lane="2" aria-label="スペースキー">
+              <span class="orb-circle">
+                <i class="orb-beat-ring" id="ring-2" aria-hidden="true"></i>
+                <b>SPACE</b>
+              </span>
+            </button>
+
+            <button type="button" class="wave-orb orb-3" id="orb-3" data-lane="3" aria-label="上矢印キー">
+              <span class="orb-circle">
+                <i class="orb-beat-ring" id="ring-3" aria-hidden="true"></i>
+                <b>↑</b>
+              </span>
+            </button>
+
+            <button type="button" class="wave-orb orb-4" id="orb-4" data-lane="4" aria-label="右矢印キー">
+              <span class="orb-circle">
+                <i class="orb-beat-ring" id="ring-4" aria-hidden="true"></i>
+                <b>→</b>
+              </span>
+            </button>
+          </div>
+        </div>
       </section>
 
       <section id="title" class="screen" aria-label="タイトル画面">
@@ -63,15 +109,15 @@
           <p class="edition">4 AREAS <b>／</b> 12 STAGES <b>／</b> STREET RHYTHM ACTION</p>
           <h1>STREET<br><em>JAM</em><span class="star">✦</span></h1>
           <p class="tagline">街を鳴らせ。色を取り戻せ。</p>
-          <p class="copy">モノクロの街を駆け抜け、光が重なる瞬間に演奏。<br>音の組み合わせで音楽が組み上がり、新たな通路が開く。</p>
-          <button id="start" class="primary">ステージ選択 <span>✦</span></button>
+          <p class="copy">右から流れてくるコマンドが左の判定枠に重なったら、順番に押すだけ。<br>リズムを決めて、モノクロの街に色と音を取り戻そう。</p>
+          <button type="button" id="start" class="primary">PLAY <span>✦</span></button>
         </div>
         <div class="title-controls">
-          <b>PLAY GUIDE</b>
-          <div class="guide-row"><kbd>← →</kbd> / <kbd>A D</kbd><span>自由に移動</span></div>
-          <div class="guide-row"><kbd>↑ ↓</kbd> / <kbd>W S</kbd><span>レーン・通路移動</span></div>
-          <div class="guide-row"><kbd>SPACE</kbd><span>ビートに合わせて演奏</span></div>
-          <div class="guide-row"><kbd>ESC</kbd> / <kbd>P</kbd><span>一時停止</span></div>
+          <b>CONTROLS</b>
+          <div class="guide-row"><kbd>← ↓ ↑ →</kbd><span>流れてくる矢印を順番に押す</span></div>
+          <div class="guide-row"><kbd>SPACE</kbd><span>大きめSPACEノーツで決め！</span></div>
+          <div class="guide-row"><kbd>AUTO</kbd><span>次の楽器へ自動ダッシュ</span></div>
+          <div class="guide-row"><kbd>TOUCH</kbd><span>スマホは下のボタンをタップ</span></div>
         </div>
       </section>
 
@@ -98,13 +144,12 @@
               <p id="stage-goal"></p>
               <p id="stage-best"></p>
               <div class="detail-actions">
-                <button class="primary" id="play-stage">プレイ <span>✦</span></button>
+                <button type="button" class="primary" id="play-stage">プレイ <span>✦</span></button>
               </div>
             </article>
           </div>
           <div class="select-footer">
-            <button class="secondary" id="back-title">◀ タイトルへ</button>
-            <span class="select-tip">エリア切替で街並みと音楽コンセプトを確認できます</span>
+            <button type="button" class="secondary" id="back-title">◀ タイトル</button>
           </div>
         </div>
       </section>
@@ -116,9 +161,9 @@
           <h2 id="pause-heading" tabindex="-1">PAUSED <span>✦</span></h2>
           <p id="pause-goal" class="pause-goal"></p>
           <div class="pause-actions">
-            <button id="pause-resume" class="primary">再開 <span>▶</span></button>
-            <button id="pause-retry" class="secondary">リトライ</button>
-            <button id="pause-map" class="secondary">ステージ選択</button>
+            <button type="button" id="pause-resume" class="primary">再開 <span>▶</span></button>
+            <button type="button" id="pause-retry" class="secondary">リトライ</button>
+            <button type="button" id="pause-map" class="secondary">ステージ選択</button>
           </div>
         </div>
       </section>
@@ -138,9 +183,9 @@
           <div id="breakdown"></div>
           <div id="result-goal"></div>
           <div class="result-actions">
-            <button id="retry" class="secondary">リトライ</button>
-            <button id="result-map" class="secondary">ステージ選択</button>
-            <button id="next-stage" class="primary">次のステージ</button>
+            <button type="button" id="retry" class="secondary">リトライ</button>
+            <button type="button" id="result-map" class="secondary">ステージ選択</button>
+            <button type="button" id="next-stage" class="primary">次のステージ</button>
           </div>
         </div>
       </section>
@@ -152,37 +197,38 @@
           <h2>街がひとつの音になった <span>✦</span></h2>
           <p>原宿からネオンの街まで、つないだ音がフェスティバルに響いた。<br>街の色彩とビートは、いま最高潮に輝いている。</p>
           <p id="ending-progress"></p>
-          <button id="ending-map" class="primary">ステージ選択へ <span>✦</span></button>
+          <button type="button" id="ending-map" class="primary">ステージ選択へ <span>✦</span></button>
         </div>
       </section>
 
-      <div id="touch" hidden>
-        <div class="pad pad-move">
-          <button data-key="left" aria-label="左へ移動">◀</button>
-          <button data-key="right" aria-label="右へ移動">▶</button>
+      <footer id="bottom-bar">
+        <span class="footer-brand">STREET JAM</span>
+        <span id="footer-help">← ↓ ↑ → ＆ SPACE でリズム演奏　／　移動は自動ダッシュ</span>
+      </footer>
+    </div>
+
+    <!-- Smartphone Ergonomic Controller (Portrait Bottom Deck + Landscape Floating Overlay) -->
+    <div id="touch" hidden aria-label="スマホ操作パッド">
+      <div class="touch-left">
+        <div class="touch-lanes">
+          <button type="button" data-key="up" aria-label="歩道・ドア"><span>▲</span><small>DOOR</small></button>
+          <button type="button" data-key="down" aria-label="車道・外へ"><span>▼</span><small>ROAD</small></button>
         </div>
-        <div class="pad pad-act">
-          <div class="pad-lanes">
-            <button data-key="up" aria-label="ショップ・通路側">▲</button>
-            <button data-key="down" aria-label="道路側">▼</button>
-          </div>
-          <button data-key="play" class="hit" aria-label="演奏"><span>JAM</span><small>♪</small></button>
+        <div class="slide-move-pad" id="slide-move-pad" aria-label="左右スライド移動パッド">
+          <button type="button" data-key="left" class="move-btn move-left" aria-label="左へ移動">◀</button>
+          <button type="button" data-key="right" class="move-btn move-right" aria-label="右へ移動">▶</button>
         </div>
       </div>
 
-      <footer id="bottom-bar">
-        <span class="footer-brand">STREET JAM</span>
-        <span id="footer-help">← → / A D　移動　／　↑ ↓ / W S　レーン・通路　／　SPACE　演奏　／　ESC　一時停止</span>
-      </footer>
+      <div class="touch-right">
+        <button type="button" data-key="play" class="hit" id="touch-hit" aria-label="演奏">
+          <i class="hit-beat-ring" id="touch-hit-ring" aria-hidden="true"></i>
+          <span>JAM</span>
+          <small>♪</small>
+        </button>
+      </div>
     </div>
   </main>
-
-  <aside id="rotate">
-    <div class="rotate-card">
-      <b>STREET JAM</b>
-      <p>端末を横向きにすると<br>プレイできます<br><span>縦向きの間は一時停止します</span></p>
-    </div>
-  </aside>
 
   <script type="module" src="game.js"></script>
 </body>

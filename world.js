@@ -42,7 +42,7 @@ export const stages = [
     route('mix','MIX SHOP',['shutter','neon'],165,395),
     route('lab','BEAT LAB',['shutter-east','neon-east'],1170,1405),
     route('club','原宿 CLUB',['machine','cover'],650,960,1)
-   ],[task(['window'],['mix']),task(['walker'],['club'])]),
+   ],[task(['window'],['mix']),task(['walker'],['club'])],{range:86}),
  stage('DECORA MARKET',100,'密集した屋台を走り抜け、どちらかのマーケットを開こう。',
    '市場を1つ開放 ＋ 演奏対象を合計4個復活',
    soundtrack('ダンスポップ',124,'D minor',50,dm,[0,4,8,12],[2,6,10,13,14],[0,2,6,8,14],[0,5,8,10,14],'triangle'),

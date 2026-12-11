@@ -759,32 +759,50 @@ export class Music {
     o.stop(t + dur + 0.02);
   }
 
-  feedback(result, firstRestore = false) {
+  feedback(result, firstRestore = false, streak = 1, role = '', lane = -1) {
     if (!this.sfxBus || !this.ctx) return;
     const t = this.ctx.currentTime + 0.002;
     const root = this.currentRoot + 24;
     const chord = this.currentChord;
+    const laneSteps = [0, chord[1] ?? 4, 12, chord[2] ?? 7, (chord[2] ?? 7) + 5];
+    const laneOff = lane >= 0 && lane < 5 ? laneSteps[lane] : 12;
+    const octaveBoost = streak >= 8 ? 12 : 0;
 
     if (result === 'MISS') {
-      // Soft non-jarring muted thump
-      this._sfxTone(t, 170, 0.075, 0.14, 'triangle', 92);
+      this._sfxTone(t, 165, 0.07, 0.11, 'triangle', 95);
       return;
     }
 
+    // Distinct Pop'n musical pitch per lane (← ↓ SPACE ↑ → play a real chord melody!)
     if (result === 'PERFECT') {
-      const f1 = midiToFreq(root + chord[2]);
-      const f2 = midiToFreq(root + 12);
-      this._sfxTone(t, f1, 0.11, 0.14, 'triangle');
-      this._sfxTone(t + 0.028, f2, 0.16, 0.13, 'sine');
+      const f1 = midiToFreq(root + laneOff + octaveBoost);
+      const f2 = midiToFreq(root + laneOff + 7 + octaveBoost);
+      this._sfxTone(t, f1, 0.14, 0.17, 'triangle');
+      this._sfxTone(t + 0.02, f2, 0.19, 0.13, 'sine');
+      if (streak >= 5) {
+        this._sfxTone(t + 0.042, midiToFreq(root + laneOff + 12), 0.22, 0.1, 'sine');
+      }
     } else {
-      const f1 = midiToFreq(root + chord[1]);
-      this._sfxTone(t, f1, 0.11, 0.12, 'triangle');
+      const f1 = midiToFreq(root + laneOff);
+      this._sfxTone(t, f1, 0.11, 0.13, 'triangle');
+    }
+
+    // Instant role-flavored musical groove accent so every hit feels like playing the instrument live
+    if (role === 'DRUM' || role === 'PERC') {
+      this._sfxTone(t, 150, 0.08, 0.16, 'sine', 52);
+    } else if (role === 'BASS') {
+      const bassStep = [0, 3, 7, 5, 10][lane] ?? 0;
+      this._sfxTone(t, midiToFreq(this.currentRoot + bassStep), 0.16, 0.16, 'sawtooth');
+    } else if (role === 'SYNTH' || role === 'HARM') {
+      this._sfxTone(t + 0.015, midiToFreq(root + laneOff + 4), 0.18, 0.1, 'triangle');
+    } else if (role === 'MELODY' || role === 'VOICE') {
+      this._sfxTone(t + 0.02, midiToFreq(root + 12 + laneOff), 0.16, 0.11, 'sine');
     }
 
     if (firstRestore) {
-      // Color bloom chime arpeggio harmonized with current chord
-      [0, chord[1], chord[2], 12].forEach((st, idx) => {
-        this._sfxTone(t + 0.03 + idx * 0.036, midiToFreq(root + st), 0.22, 0.095, 'sine');
+      // Phrase complete + Color bloom Pop'n fanfare arpeggio!
+      [0, chord[1], chord[2], 12, 12 + chord[2]].forEach((st, idx) => {
+        this._sfxTone(t + 0.025 + idx * 0.032, midiToFreq(root + st), 0.26, 0.11, 'sine');
       });
     }
   }
@@ -808,6 +826,12 @@ export class Music {
     } else {
       this._sfxTone(t, 320, 0.055, 0.06, 'sine', 490);
     }
+  }
+
+  playDash(dir = 1) {
+    if (!this.sfxBus || !this.ctx) return;
+    const t = this.ctx.currentTime + 0.002;
+    this._sfxTone(t, dir > 0 ? 360 : 420, 0.065, 0.055, 'triangle', dir > 0 ? 780 : 620);
   }
 
   playResult(clear) {

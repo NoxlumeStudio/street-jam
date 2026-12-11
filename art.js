@@ -46,7 +46,7 @@ const buildingSets = [
 ];
 const stagePrefix = number => (number === 1 ? '' : 'stage-' + String(number).padStart(2, '0') + '/');
 
-assetOverrides.player = { enabled: true };
+assetOverrides.player = { enabled: true, src: 'assets/aistudio/player_545a8640.webp' };
 assetOverrides.spark = { enabled: true };
 
 for (const { name, stages, count, roadStart } of buildingSets) {
@@ -86,64 +86,64 @@ for (const [file, keys, imageOffsetY] of doorAssets) {
 const propAssets = [
   ['shutter-pop.webp', ['shutter', 'shutter-east', 'stage-02/a', 'stage-03/h']],
   ['neon-pop.webp', ['neon', 'neon-east', 'stage-12/b']],
-  ['vending-pop.webp', ['machine']],
+  ['aistudio/vending-pop_11c5eb10.webp', ['machine']],
   ['manhole-pop.webp', ['cover']],
   ['window-pop.webp', ['window', 'window-east']],
-  ['walker-pop.webp', ['walker']],
-  ['accessory-stand.webp', ['stage-02/b']],
+  ['aistudio/walker-pop_681c28b7.webp', ['walker']],
+  ['aistudio/accessory-stand_11d8b6a9.webp', ['stage-02/b']],
   ['percussion-pop.webp', ['stage-02/c', 'stage-03/g']],
   ['speaker-ribbon.webp', ['stage-02/d']],
   ['musicbox-pop.webp', ['stage-02/e']],
-  ['vendor-pop.webp', ['stage-02/f', 'stage-03/f']],
-  ['chorus-pop.webp', ['stage-02/g', 'stage-03/e', 'stage-12/i']],
+  ['aistudio/vendor-pop_2005e46a.webp', ['stage-02/f', 'stage-03/f']],
+  ['aistudio/chorus-pop_863f096c.webp', ['stage-02/g', 'stage-03/e', 'stage-12/i']],
   ['light-market.webp', ['stage-02/h']],
-  ['synth-candy.webp', ['stage-03/a']],
+  ['aistudio/synth-candy_6aa41645.webp', ['stage-03/a']],
   ['bass-candy.webp', ['stage-03/b', 'stage-03/c']],
   ['keyboard-candy.webp', ['stage-03/d']],
   ['shutter-underground.webp', ['stage-07/a', 'stage-09/c']],
   ['bass-graffiti.webp', ['stage-07/b', 'stage-08/e']],
   ['percussion-paint.webp', ['stage-07/c']],
-  ['synth-underground.webp', ['stage-07/d', 'stage-09/d']],
+  ['aistudio/synth-underground_74ec2f84.webp', ['stage-07/d', 'stage-09/d']],
   ['melody-graffiti.webp', ['stage-07/e', 'stage-08/c']],
-  ['mc-underground.webp', ['stage-07/f', 'stage-09/f']],
-  ['light-underground.webp', ['stage-07/g', 'stage-08/g', 'stage-09/h']],
+  ['aistudio/mc-underground_9afd2542.webp', ['stage-07/f', 'stage-09/f']],
+  ['aistudio/light-underground_70a44e70.webp', ['stage-07/g', 'stage-08/g', 'stage-09/h']],
   ['skate-ramp.webp', ['stage-08/a']],
-  ['synth-skate.webp', ['stage-08/b']],
+  ['aistudio/synth-skate_6294ecf6.webp', ['stage-08/b']],
   ['percussion-metal.webp', ['stage-08/d', 'stage-09/g']],
   ['pa-underground.webp', ['stage-08/f', 'stage-09/e']],
   ['subwoofer-a.webp', ['stage-09/a']],
   ['subwoofer-b.webp', ['stage-09/b']],
   ['coin-slot.webp', ['stage-04/a']],
-  ['arcade-pixel.webp', ['stage-04/b']],
-  ['arcade-boss.webp', ['stage-04/c']],
+  ['aistudio/arcade-pixel_584bf975.webp', ['stage-04/b']],
+  ['aistudio/arcade-boss_9b932ae0.webp', ['stage-04/c']],
   ['arcade-sound.webp', ['stage-04/d']],
-  ['walker-arcade.webp', ['stage-04/e']],
+  ['aistudio/walker-arcade_8b2a5f01.webp', ['stage-04/e']],
   ['rhythm-arcade.webp', ['stage-04/f']],
-  ['display-retro.webp', ['stage-04/g']],
-  ['drum-retro.webp', ['stage-05/a', 'stage-05/c', 'stage-06/a']],
+  ['aistudio/display-retro_fed4e76e.webp', ['stage-04/g']],
+  ['aistudio/drum-retro_4ee4392b.webp', ['stage-05/a', 'stage-05/c', 'stage-06/a']],
   ['bass-retro.webp', ['stage-05/b', 'stage-05/f', 'stage-06/b']],
   ['keyboard-disco.webp', ['stage-05/d']],
   ['turntable-retro.webp', ['stage-05/e']],
-  ['chorus-retro.webp', ['stage-05/g', 'stage-06/e']],
-  ['synth-funk.webp', ['stage-06/c']],
+  ['aistudio/chorus-retro_9cb2738b.webp', ['stage-05/g', 'stage-06/e']],
+  ['aistudio/synth-funk_d5a2565f.webp', ['stage-06/c']],
   ['speaker-retro.webp', ['stage-06/d']],
   ['dance-pad.webp', ['stage-06/f']],
   ['light-disco.webp', ['stage-06/g']],
   ['bass-neon-pink.webp', ['stage-10/a']],
   ['bass-neon-cyan.webp', ['stage-10/c']],
-  ['controller-neon.webp', ['stage-10/b', 'stage-11/g', 'stage-12/g']],
+  ['aistudio/controller-neon_27ba3805.webp', ['stage-10/b', 'stage-11/g', 'stage-12/g']],
   ['drum-neon.webp', ['stage-10/d', 'stage-11/a', 'stage-11/d']],
   ['synth-neon-pa.webp', ['stage-10/e', 'stage-10/f']],
   ['harmony-neon.webp', ['stage-10/g']],
-  ['display-cyber.webp', ['stage-11/b']],
+  ['aistudio/display-cyber_affaa222.webp', ['stage-11/b']],
   ['tower-signal.webp', ['stage-11/c']],
   ['amplifier-cyber.webp', ['stage-11/e', 'stage-12/f']],
   ['tower-relay.webp', ['stage-11/f']],
   ['shutter-festival.webp', ['stage-12/a']],
-  ['arcade-festival.webp', ['stage-12/c']],
+  ['aistudio/arcade-festival_f468a532.webp', ['stage-12/c']],
   ['rail-festival.webp', ['stage-12/d']],
   ['pa-festival.webp', ['stage-12/e']],
-  ['vocalist-festival.webp', ['stage-12/h']]
+  ['aistudio/vocalist-festival_72d21d76.webp', ['stage-12/h']]
 ];
 for (const [file, keys] of propAssets) {
   for (const key of keys) assetOverrides[key] = { enabled: true, src: 'assets/' + file };
@@ -159,13 +159,13 @@ assetOverrides['stage-10/f'].propTag = 'シアン';
 assetOverrides['stage-11/a'].propTag = '西電源';
 assetOverrides['stage-11/d'].propTag = '東電源';
 
-// Camera framing constants (strictly separated from gameplay logical coordinates)
+// Camera framing constants (Ver.2.2 — framed cleanly above the bottom Pop'n Waveform Command Dock)
 export const CAMERA_ZOOM = {
-  play: 1.34,
-  title: 1.2,
-  select: 1.2,
-  finale: 1.24,
-  results: 1.2,
+  play: 1.24,
+  title: 1.18,
+  select: 1.18,
+  finale: 1.2,
+  results: 1.18,
   ending: 1.18
 };
 
@@ -173,34 +173,92 @@ export function cameraMetrics(mode, stageLength) {
   const zoom = CAMERA_ZOOM[mode] ?? CAMERA_ZOOM.play;
   const viewW = W / zoom;
   const maxCam = Math.max(0, stageLength - viewW);
-  // Anchor sidewalk line (y=352) to screen y=362 so buildings sit cleanly below HUD and road fills bottom
-  const horizonScreenY = mode === 'title' ? 378 : 360;
+  const horizonScreenY = mode === 'title' || mode === 'select' ? 448 : 434;
   return { zoom, viewW, maxCam, horizonScreenY };
+}
+
+// Continuous 2.5D visual ground Y projection (logical laneY = [411, 519, 349] untouched!)
+// Maps: indoor 349 -> 346 (screen 427), sidewalk 411 -> 394 (screen 486), road 519 -> 450 (screen 556, cleanly above y=612 waveform!)
+export function visualGroundY(worldY) {
+  const yIn = laneY[2];   // 349
+  const yMid = laneY[0];  // 411
+  const yRoad = laneY[1]; // 519
+  const vIn = 346;
+  const vMid = 394;
+  const vRoad = 450;
+  if (worldY <= yMid) {
+    const t = (worldY - yIn) / (yMid - yIn);
+    return vIn + (vMid - vIn) * t;
+  }
+  const t = (worldY - yMid) / (yRoad - yMid);
+  return vMid + (vRoad - vMid) * t;
+}
+
+// Smooth continuous 2.5D depth scaling (unified across heroine & objects so foreground items match real-world proportions)
+export function playerDepthScale(worldY) {
+  const yIn = laneY[2];   // 349
+  const yMid = laneY[0];  // 411
+  const yRoad = laneY[1]; // 519
+  if (worldY <= yMid) {
+    const t = Math.max(0, Math.min(1, (worldY - yIn) / (yMid - yIn)));
+    return 0.8 + (1.0 - 0.8) * t;
+  }
+  const t = Math.max(0, Math.min(1, (worldY - yMid) / (yRoad - yMid)));
+  return 1.0 + (1.18 - 1.0) * t;
+}
+
+// Unified 2.5D depth scale for props & residents (matches heroine at equivalent lane depth)
+export function propDepthScale(o) {
+  return o.lane === 1 ? 1.18 : o.lane === 2 ? 0.8 : 1.0;
 }
 
 const cachedArt = new WeakMap();
 const images = new Map();
 
-// Preserved native aspect ratios at enlarged world scale for sharp 1:1 presence under zoom
+// Realistic real-world scale calibrated to heroine base height (167 = ~160cm) while preserving exact native .webp aspect ratios:
+// SYNTH (vending/arcade ~178cm), VOICE (person ~156cm), DRUM (~120cm), MELODY (~95cm), HARM (~108cm), AUX (~78cm), BASS (~71cm), PERC (manhole ~82cm wide)
 const propSizes = {
-  DRUM: [142, 116],
-  BASS: [148, 67],
-  SYNTH: [80, 128],
-  MELODY: [140, 93],
-  PERC: [116, 39],
-  VOICE: [98, 157],
-  HARM: [120, 95],
-  AUX: [108, 70]
+  DRUM: [154, 125],
+  BASS: [164, 74],
+  SYNTH: [117, 186],
+  MELODY: [148, 99],
+  PERC: [86, 29],
+  VOICE: [102, 163],
+  HARM: [142, 113],
+  AUX: [124, 81]
 };
 
 function propAnchorOffset(o, w, h) {
-  if (o.role === 'PERC') return { ox: -w / 2, oy: -h * 0.56, grounded: true, wall: false };
+  if (o.role === 'PERC') return { ox: -w / 2, oy: -h * 0.54, grounded: true, wall: false };
   if (o.role === 'VOICE') return { ox: -w / 2, oy: -h, grounded: true, wall: false };
-  if (o.lane === 2) return { ox: -w / 2, oy: -h - 2, grounded: false, wall: true };
-  if (o.role === 'BASS' && o.lane === 0) return { ox: -w / 2, oy: -h - 26, grounded: false, wall: true };
+  if (o.lane === 2) return { ox: -w / 2, oy: -h - 4, grounded: false, wall: true };
+  if (o.role === 'BASS' && o.lane === 0) return { ox: -w / 2, oy: -h - 32, grounded: false, wall: true };
   if (o.role === 'DRUM' && o.lane === 0) return { ox: -w / 2, oy: -h - 8, grounded: true, wall: true };
   if (o.lane === 1) return { ox: -w / 2, oy: -h + 4, grounded: true, wall: false };
   return { ox: -w / 2, oy: -h - 6, grounded: true, wall: false };
+}
+
+// Single source of truth for any prop's depth-scaled world bounding box (used by sprites, rings, hints, guides & FX)
+export function propVisualBounds(o) {
+  const [baseW, baseH] = propSizes[o.role];
+  const scale = propDepthScale(o);
+  const w = baseW * scale;
+  const h = baseH * scale;
+  const anchor = propAnchorOffset(o, w, h);
+  const y = visualGroundY(laneY[o.lane]);
+  return {
+    cx: o.x,
+    y,
+    left: o.x + anchor.ox,
+    top: y + anchor.oy,
+    w,
+    h,
+    ox: anchor.ox,
+    oy: anchor.oy,
+    scale,
+    grounded: anchor.grounded,
+    wall: anchor.wall
+  };
 }
 
 function stageArt(stage) {
@@ -208,46 +266,64 @@ function stageArt(stage) {
   const area = areas[stage.area];
   const prefix = stagePrefix(stage.number);
   const sprite = (name, w, h, z, paint, anchor) =>
-    graphic(prefix + name, w, h, z, paint, { ...anchor, ...assetOverrides[prefix + name] });
+    graphic(prefix + name, w, h, z, paint, { ...assetOverrides[prefix + name], ...anchor });
 
   const widthRatio = stage.length / 1590;
-  // Maintain natural building proportions across longer/shorter stages
-  const heightScale = Math.max(0.96, Math.min(1.16, widthRatio));
+  // Ver.2.1: Enlarge buildings one size up while strictly preserving native aspect ratios & keeping roofs below HUD
+  const bScale = Math.max(1.08, Math.min(1.18, widthRatio * 1.16));
 
   const art = {
     sky: sprite('sky', 1200, 675, 0, g => sky(g, area), { x: 0, y: 0 }),
-    street: sprite('street', stage.length, 323, 2, g => street(g, stage.length), { x: 0, y: SIDEWALK_Y }),
+    street: sprite('street', stage.length, 210, 2, g => street(g, stage.length), { x: 0, y: SIDEWALK_Y }),
     buildings: facades.map(([base, _y, baseW, baseH, , c], i) => {
-      const x = Math.round(base * widthRatio);
+      const slotX = Math.round(base * widthRatio);
       const nextBase = i < facades.length - 1 ? facades[i + 1][0] : 1590;
-      const nextX = Math.round(nextBase * widthRatio);
-      const w = Math.max(120, nextX - x + 2);
-      const h = Math.round(baseH * heightScale);
+      const nextSlotX = Math.round(nextBase * widthRatio);
+      const slotW = Math.max(120, nextSlotX - slotX);
+      const h = Math.min(270, Math.round(baseH * bScale));
+      // Preserve native facade aspect ratio cleanly, ensuring full seamless horizontal coverage with zero gaps
+      const nativeW = Math.round(h * (baseW / baseH));
+      const w = Math.max(slotW + 4, nativeW);
+      const x = Math.round(slotX + (slotW - w) / 2);
       const y = SIDEWALK_Y - h;
       const shopName = (stage.shops ?? area.shops)[i];
-      return sprite('building-' + (i + 1), w, h, 1, g => building(g, w, h, shopName, i % 2 ? area.color : c, i), {
+      const ov = assetOverrides[prefix + 'building-' + (i + 1)] || {};
+      const hRatio = h / baseH;
+      return sprite('building-' + (i + 1), w, h, 1 + (i % 2) * 0.02, g => building(g, w, h, shopName, i % 2 ? area.color : c, i), {
         x,
         y,
-        shopName
+        shopName,
+        imageOffsetY: (ov.imageOffsetY ?? 0) * hRatio,
+        shopPlateY: Math.round((ov.shopPlateY ?? 10) * hRatio)
       });
     }),
     props: Object.fromEntries(
       stage.objects.map(o => {
-        const [w, h] = propSizes[o.role];
-        const anchor = propAnchorOffset(o, w, h);
+        const b = propVisualBounds(o);
         const z = o.lane === 1 ? 6 : o.lane === 2 ? 3.6 : 4.2;
-        return [o.id, sprite(o.art || o.id, w, h, z, g => prop(g, o, w, h), anchor)];
+        return [
+          o.id,
+          sprite(o.art || o.id, b.w, b.h, z, g => prop(g, o, b.w, b.h), {
+            ox: b.ox,
+            oy: b.oy,
+            grounded: b.grounded,
+            wall: b.wall,
+            depthScale: b.scale
+          })
+        ];
       })
     ),
     doors: stage.links.map((l, i) => {
-      const dw = 86;
-      const dh = 112;
+      const dw = 96;
+      const dh = 124;
+      const ov = assetOverrides[prefix + 'door-' + (i + 1)] || {};
       return sprite('door-' + (i + 1), dw, dh, 3, door, {
         x: (l.from + l.to) / 2 - dw / 2,
-        y: SIDEWALK_Y - dh
+        y: SIDEWALK_Y - dh,
+        imageOffsetY: (ov.imageOffsetY ?? 0) * (dh / 96)
       });
     }),
-    player: graphic('player', 114, 161, 5, person, { ox: -57, oy: -161, ...assetOverrides.player }),
+    player: graphic('player', 118, 167, 5, person, { ox: -59, oy: -167, ...assetOverrides.player }),
     spark: graphic('spark', 110, 110, 8, spark, { ox: -55, oy: -55, ...assetOverrides.spark })
   };
 
@@ -274,6 +350,7 @@ function label(g, s, x, y, size, c, align = 'left', font = 'system-ui') {
   g.fillText(s, x, y);
 }
 function oval(g, x, y, rx, ry, c) {
+  if (rx <= 0 || ry <= 0) return;
   g.beginPath();
   g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
   g.fillStyle = c;
@@ -346,7 +423,7 @@ function spark(g, w, h) {
   }
 }
 
-// --- Stylized distant skyline parallax layer ---
+// --- Stylized distant skyline parallax layer (lowered to match Ver.2.1 horizon) ---
 function drawDistantSkyline(g, area, cam, sat) {
   g.save();
   if (sat < 0.99) g.filter = `saturate(${Math.max(0.08, sat * 0.85)})`;
@@ -355,14 +432,13 @@ function drawDistantSkyline(g, area, cam, sat) {
   g.globalAlpha = 0.42;
   for (let i = -1; i < 24; i++) {
     const bw = 62 + ((i * 37) % 48);
-    const bh = 95 + ((i * 73) % 135);
+    const bh = 95 + ((i * 73) % 145);
     const bx = ((i * 78 - parallax) % (W + 240) + (W + 240)) % (W + 240) - 120;
-    const by = 370 - bh;
+    const by = 458 - bh;
     g.fillRect(bx, by, bw, bh);
-    // Tiny glowing distant city windows
     g.fillStyle = area.color;
     g.globalAlpha = 0.22 + sat * 0.28;
-    for (let wy = by + 12; wy < 310; wy += 18) {
+    for (let wy = by + 12; wy < 395; wy += 18) {
       for (let wx = bx + 8; wx < bx + bw - 12; wx += 14) {
         if (((wx + wy + i) % 3) === 0) g.fillRect(wx, wy, 5, 7);
       }
@@ -375,7 +451,7 @@ function drawDistantSkyline(g, area, cam, sat) {
 
 function drawStreetTiles(g, im, s) {
   const tileWidth = im.naturalWidth / 2;
-  const sidewalkHeight = 76;
+  const sidewalkHeight = 60;
   for (let x = 0; x < s.w; x += tileWidth) {
     const width = Math.min(tileWidth, s.w - x);
     const sourceWidth = width * 2;
@@ -469,38 +545,293 @@ function drawSprite(g, s, x, y, sat, opts = {}) {
   g.restore();
 }
 
-// --- Dynamic Beat Electro-Waveform across the Street (Concept-Art Inspired) ---
-function drawBeatWaveform(g, cam, viewW, lane, phase, pulse, energy, areaColor, sat) {
-  const baseY = lane === 1 ? laneY[1] + 22 : laneY[0] + 18;
-  const startX = cam - 40;
-  const endX = cam + viewW + 40;
-  const amp = (4 + pulse * 14 + energy * 10) * (0.45 + sat * 0.55);
+// --- Screen-Space Taiko-Style Single Horizontal Electro-Waveform Highway (← ↓ SPACE ↑ → flowing Right -> Left) ---
+export const WAVE_Y = 584;
+export const HIT_X = 216;
+export const ORB_LANE_X = [260, 430, 600, 770, 940];
+export const ORB_LANE_COLORS = ['#ff4fa8', '#48f3ff', '#dcff54', '#c27dff', '#ff9248'];
+export const ORB_LANE_GLYPHS = ['←', '↓', 'SPACE', '↑', '→'];
+export const NOTE_LEAD_BEATS = 3.6; // ~1.8s smooth Taiko-style right-to-left horizontal scroll
+
+export function getTaikoMetrics(isPortrait = false) {
+  return isPortrait
+    ? { hitX: 486, spawnX: 764, waveY: 560 }
+    : { hitX: HIT_X, spawnX: 1176, waveY: WAVE_Y };
+}
+
+function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
+  const isPlay = state.mode === 'play' || state.mode === 'finale';
+  const { hitX, spawnX, waveY: y } = getTaikoMetrics(!!state.isPortrait);
+  const time = state.time;
+  const isFever = (state.streak ?? 0) >= 5;
+  const amp = (5 + pulse * 14 + energy * 9 + (isFever ? 6 : 0)) * (isPlay ? 0.65 + sat * 0.35 : 0.7);
+  const beat = state.stage.beat;
+  const leadSec = NOTE_LEAD_BEATS * beat;
+  const travelW = spawnX - hitX;
 
   g.save();
-  // Soft neon under-glow
-  const grad = g.createLinearGradient(startX, baseY, endX, baseY);
-  grad.addColorStop(0, '#ff52a8');
-  grad.addColorStop(0.5, '#3ff4ff');
-  grad.addColorStop(1, areaColor || '#d9fa54');
+  // Clean translucent dark asphalt lane band so the single flowing waveform & command orbs always have 100% contrast
+  const laneHalfH = 44;
+  const bandGrad = g.createLinearGradient(0, y - laneHalfH - 18, 0, H);
+  bandGrad.addColorStop(0, 'rgba(14, 9, 26, 0)');
+  bandGrad.addColorStop(0.24, 'rgba(14, 9, 26, 0.56)');
+  bandGrad.addColorStop(0.72, 'rgba(14, 9, 26, 0.76)');
+  bandGrad.addColorStop(1, 'rgba(14, 9, 26, 0.92)');
+  g.fillStyle = bandGrad;
+  g.fillRect(0, y - laneHalfH - 18, W, H - (y - laneHalfH - 18));
 
-  g.globalAlpha = 0.25 + pulse * 0.45;
-  g.strokeStyle = grad;
-  g.lineWidth = 5 + pulse * 3;
+  // Subtle Taiko-style top & bottom neon rail borders framing the 1 horizontal track
+  g.strokeStyle = isFever ? 'rgba(255, 233, 92, 0.55)' : 'rgba(72, 243, 255, 0.32)';
+  g.lineWidth = 1.5;
   g.beginPath();
-  for (let x = startX; x <= endX; x += 14) {
-    const beatCycle = ((x * 0.015) - phase * Math.PI * 2);
-    const spike = Math.pow(Math.max(0, Math.cos(beatCycle)), 6) * (Math.sin(x * 0.08) >= 0 ? 1 : -1);
-    const wave = Math.sin(x * 0.025 + phase * Math.PI * 2) * 2.5 + spike * amp;
-    if (x === startX) g.moveTo(x, baseY + wave);
-    else g.lineTo(x, baseY + wave);
+  g.moveTo(0, y - 38);
+  g.lineTo(W, y - 38);
+  g.moveTo(0, y + 38);
+  g.lineTo(W, y + 38);
+  g.stroke();
+
+  // Scrolling vertical beat measure ticks along the single track (instant Taiko rhythm readability!)
+  if (state.mode === 'play' && state.finaleAt === undefined) {
+    const startBeat = Math.floor(time / beat);
+    const endBeat = Math.ceil((time + leadSec) / beat);
+    for (let b = startBeat; b <= endBeat; b++) {
+      const dt = b * beat - time;
+      const bx = hitX + (dt / leadSec) * travelW;
+      if (bx < hitX - 40 || bx > spawnX + 20) continue;
+      const isBar = b % 4 === 0;
+      g.strokeStyle = isBar ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.14)';
+      g.lineWidth = isBar ? 2 : 1;
+      g.beginPath();
+      g.moveTo(bx, y - (isBar ? 34 : 24));
+      g.lineTo(bx, y + (isBar ? 34 : 24));
+      g.stroke();
+    }
+  }
+
+  // Main single glowing electro-waveform flowing right through the Taiko Judgment Ring
+  const grad = g.createLinearGradient(0, y, W, y);
+  if (isFever) {
+    grad.addColorStop(0, '#ff4fa8');
+    grad.addColorStop(0.25, '#ffe95c');
+    grad.addColorStop(0.5, '#48f3ff');
+    grad.addColorStop(0.75, '#dcff54');
+    grad.addColorStop(1, '#ff9248');
+  } else {
+    grad.addColorStop(0, '#ff4fa8');
+    grad.addColorStop(0.32, '#48f3ff');
+    grad.addColorStop(0.65, '#c27dff');
+    grad.addColorStop(1, areaColor || '#dcff54');
+  }
+
+  g.globalAlpha = 0.42 + pulse * 0.48;
+  g.strokeStyle = grad;
+  g.lineWidth = isFever ? 7 + pulse * 4 : 5.5 + pulse * 3.5;
+  g.beginPath();
+  for (let x = 0; x <= W; x += 12) {
+    const distHit = Math.abs(x - hitX);
+    const beatCycle = distHit * 0.022 - phase * Math.PI * 2;
+    const spike = Math.pow(Math.max(0, Math.cos(beatCycle)), 5) * (Math.sin(x * 0.09) >= 0 ? 1 : -1);
+    const wave = Math.sin(x * 0.03 + time * 5.2) * 2.2 + spike * amp;
+    if (x === 0) g.moveTo(x, y + wave);
+    else g.lineTo(x, y + wave);
   }
   g.stroke();
 
-  // Crisp bright core line
-  g.globalAlpha = 0.55 + pulse * 0.4;
+  // Crisp bright white neon core along the waveform
+  g.globalAlpha = 0.72 + pulse * 0.28;
   g.strokeStyle = '#ffffff';
-  g.lineWidth = 1.6;
+  g.lineWidth = 2;
   g.stroke();
+
+  // Check if any note is currently inside the sweet spot at the Judgment Circle
+  let sweetNote = null;
+  const sweetWin = Math.max(0.13, beat * 0.27);
+  if (state.mode === 'play' && state.finaleAt === undefined && state.notes?.length) {
+    for (const n of state.notes) {
+      if (n.hit || n.missed) continue;
+      if (Math.abs(n.time - time) <= sweetWin) {
+        sweetNote = n;
+        break;
+      }
+    }
+  }
+
+  // --- Taiko-Style Single Judgment Circle (判定枠) at (hitX, y) ---
+  if (isPlay) {
+    const ringR = (sweetNote ? 37 : 34) + pulse * 2.5;
+    const ringCol = sweetNote ? ORB_LANE_COLORS[sweetNote.lane] : isFever ? '#ffe95c' : '#48f3ff';
+
+    g.save();
+    // Soft glowing backdrop halo
+    const halo = g.createRadialGradient(hitX, y, 8, hitX, y, ringR + 22);
+    halo.addColorStop(0, sweetNote ? ringCol + '88' : 'rgba(72, 243, 255, 0.26)');
+    halo.addColorStop(1, 'rgba(72, 243, 255, 0)');
+    g.fillStyle = halo;
+    g.beginPath();
+    g.arc(hitX, y, ringR + 22, 0, Math.PI * 2);
+    g.fill();
+
+    // Dark translucent inner well
+    g.fillStyle = sweetNote ? 'rgba(255, 248, 122, 0.24)' : 'rgba(16, 10, 30, 0.78)';
+    g.beginPath();
+    g.arc(hitX, y, ringR, 0, Math.PI * 2);
+    g.fill();
+
+    // Outer thick bright Judgment Ring
+    g.strokeStyle = sweetNote ? '#fff87a' : '#ffffff';
+    g.lineWidth = sweetNote ? 4.5 : 3.5;
+    g.beginPath();
+    g.arc(hitX, y, ringR, 0, Math.PI * 2);
+    g.stroke();
+
+    // Inner colored neon target ring
+    g.strokeStyle = ringCol;
+    g.lineWidth = 2.5;
+    g.beginPath();
+    g.arc(hitX, y, ringR - 7, 0, Math.PI * 2);
+    g.stroke();
+
+    // Subtle "HIT" reticle when idle between notes
+    if (!sweetNote) {
+      g.fillStyle = 'rgba(255, 255, 255, 0.32)';
+      g.font = '900 11px "Archivo Black", system-ui, sans-serif';
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('HIT', hitX, y + 1);
+    }
+    g.restore();
+  }
+
+  // --- Flowing Command Orbs (Right -> Left along the single Taiko Waveform!) ---
+  if (state.mode === 'play' && state.finaleAt === undefined && state.notes?.length) {
+    // Draw farthest-right notes first so the soonest-to-hit note is always crisply on top
+    const visible = [];
+    for (const n of state.notes) {
+      if (n.hit || n.missed) continue;
+      const dt = n.time - time;
+      if (dt > leadSec + 0.15 || dt < -0.28) continue;
+      visible.push({ n, dt });
+    }
+    visible.sort((a, b) => b.dt - a.dt);
+
+    for (const { n, dt } of visible) {
+      const nx = hitX + (dt / leadSec) * travelW;
+      const col = ORB_LANE_COLORS[n.lane] || '#dcff54';
+      const isSpace = n.lane === 2;
+      const isSweet = Math.abs(dt) <= sweetWin;
+      const baseR = isSpace ? 32 : 26;
+      const r = baseR + (isSweet ? 4 : 0) + (n.phraseLast ? pulse * 2.5 : 0);
+      const fadeIn = Math.min(1, Math.max(0, (leadSec + 0.15 - dt) * 3));
+      const fadeOut = dt < -0.06 ? Math.max(0, 1 + (dt + 0.06) * 4.5) : 1;
+
+      g.save();
+      g.globalAlpha = fadeIn * fadeOut;
+
+      // Sleek horizontal motion trail streaking behind the orb (to the right)
+      const tailW = isSpace ? 56 : 42;
+      const tGrad = g.createLinearGradient(nx, y, nx + tailW, y);
+      tGrad.addColorStop(0, isSweet ? '#fff87a88' : col + '77');
+      tGrad.addColorStop(1, col + '00');
+      g.strokeStyle = tGrad;
+      g.lineWidth = r * 1.15;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(nx, y);
+      g.lineTo(nx + tailW, y);
+      g.stroke();
+
+      // Golden pulsing finisher halo on the 4th (last) note of each instrument phrase!
+      if (n.phraseLast) {
+        g.strokeStyle = '#fff570';
+        g.lineWidth = 3;
+        g.beginPath();
+        g.arc(nx, y, r + 6 + Math.sin(time * 16) * 2, 0, Math.PI * 2);
+        g.stroke();
+      }
+
+      // Main vibrant arcade command orb
+      const nGrad = g.createRadialGradient(nx - r * 0.28, y - r * 0.28, 3, nx, y, r);
+      nGrad.addColorStop(0, '#ffffff');
+      nGrad.addColorStop(0.42, isSweet ? '#fff87a' : col);
+      nGrad.addColorStop(1, '#1a0e2e');
+      g.fillStyle = nGrad;
+      g.beginPath();
+      g.arc(nx, y, r, 0, Math.PI * 2);
+      g.fill();
+
+      // Thick dark outer edge + crisp white inner rim for instant readability
+      g.strokeStyle = '#160d24';
+      g.lineWidth = 5;
+      g.stroke();
+      g.strokeStyle = isSweet ? '#fff87a' : '#ffffff';
+      g.lineWidth = isSweet ? 3.2 : 2.5;
+      g.stroke();
+
+      // Exact command label right inside the flowing orb (← ↓ SPACE ↑ →)
+      const glyph = ORB_LANE_GLYPHS[n.lane] || 'SPACE';
+      g.fillStyle = isSweet || isSpace ? '#160d24' : '#ffffff';
+      g.font = isSpace
+        ? `900 ${Math.round(r * 0.45)}px "Archivo Black", system-ui, sans-serif`
+        : `900 ${Math.round(r * 1.05)}px system-ui`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      if (!isSweet && !isSpace) {
+        g.strokeStyle = '#160d24';
+        g.lineWidth = 4;
+        g.strokeText(glyph, nx, y + 1);
+      }
+      g.fillText(glyph, nx, y + 1);
+      g.restore();
+    }
+  }
+
+  // Screen-space Taiko radial starbursts & shockwaves right on the Judgment Circle!
+  if (state.orbFX?.length) {
+    for (let i = state.orbFX.length - 1; i >= 0; i--) {
+      const fx = state.orbFX[i];
+      const age = (time - fx.born) / fx.dur;
+      if (age < 0) continue;
+      if (age >= 1) {
+        state.orbFX.splice(i, 1);
+        continue;
+      }
+      const ease = 1 - Math.pow(1 - age, 3);
+      const r = Math.max(1, 34 + fx.maxR * ease);
+      g.save();
+      g.translate(fx.x ?? hitX, y);
+      // Expanding Taiko shockwave ring
+      g.globalAlpha = (1 - age) * 0.94;
+      g.strokeStyle = fx.color;
+      g.lineWidth = Math.max(1.5, (1 - age) * (fx.big ? 10 : 5));
+      g.beginPath();
+      g.arc(0, 0, r, 0, Math.PI * 2);
+      g.stroke();
+
+      // Secondary crisp white ring
+      g.globalAlpha = (1 - age) * 0.68;
+      g.strokeStyle = '#ffffff';
+      g.lineWidth = Math.max(1, (1 - age) * 3.5);
+      g.beginPath();
+      g.arc(0, 0, Math.max(1, r * 0.72), 0, Math.PI * 2);
+      g.stroke();
+
+      // Radiating starbursts
+      const rays = fx.big ? 14 : 6;
+      for (let j = 0; j < rays; j++) {
+        const ang = (Math.PI * 2 * j) / rays + fx.seed;
+        const inner = 28 + ease * (fx.big ? 44 : 24);
+        const outer = inner + (1 - age) * (fx.big ? 58 : 26);
+        g.strokeStyle = j % 3 === 0 ? '#fff87a' : j % 3 === 1 ? fx.color : '#48f3ff';
+        g.lineWidth = fx.big ? 3.8 : 2.2;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(Math.cos(ang) * inner, Math.sin(ang) * inner);
+        g.lineTo(Math.cos(ang) * outer, Math.sin(ang) * outer);
+        g.stroke();
+      }
+      g.restore();
+    }
+  }
   g.restore();
 }
 
@@ -527,43 +858,12 @@ function drawPropAudioAura(g, o, s, cx, y, roleColor, level, pulse, isPlaying, i
     g.restore();
   }
 
-  // In-range converging beat timing ring (pure rhythm affordance, no fixed note lanes)
+  // Active target neon frame around the instrument currently being jammed
   if (isNear) {
-    const topY = y + s.oy - 18;
-    const distToBeat = Math.min(pulse, 1); // pulse=1 right on the beat!
-    const outerR = 13 + (1 - distToBeat) * 26;
-    const perfectZone = pulse > 0.72;
-
     g.save();
-    // Target inner circle
-    g.strokeStyle = perfectZone ? '#fff88f' : '#ffffffcc';
-    g.lineWidth = perfectZone ? 3.5 : 2.2;
-    g.beginPath();
-    g.arc(cx, topY, 13, 0, Math.PI * 2);
-    g.stroke();
-
-    // Converging outer timing ring
-    g.strokeStyle = perfectZone ? '#ff52c8' : roleColor;
-    g.lineWidth = perfectZone ? 3.5 : 2.4;
-    g.globalAlpha = 0.45 + pulse * 0.55;
-    g.beginPath();
-    g.arc(cx, topY, outerR, 0, Math.PI * 2);
-    g.stroke();
-
-    // Inner music note icon
-    g.globalAlpha = 1;
-    g.fillStyle = perfectZone ? '#fff88f' : '#ffffff';
-    g.font = '900 14px system-ui';
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('♪', cx, topY + 1);
-    g.restore();
-
-    // Crisp target frame around prop
-    g.save();
-    roundRectPath(g, cx + s.ox - 5, y + s.oy - 5, s.w + 10, s.h + 10, 8);
-    g.strokeStyle = perfectZone ? '#fff06b' : roleColor;
-    g.lineWidth = perfectZone ? 3 : 2;
+    roundRectPath(g, cx + s.ox - 6, y + s.oy - 6, s.w + 12, s.h + 12, 9);
+    g.strokeStyle = pulse > 0.65 ? '#fff06b' : roleColor;
+    g.lineWidth = pulse > 0.65 ? 3.2 : 2.2;
     g.globalAlpha = 0.55 + pulse * 0.42;
     g.stroke();
     g.restore();
@@ -601,6 +901,86 @@ function drawPropAudioAura(g, o, s, cx, y, roleColor, level, pulse, isPlaying, i
   }
 }
 
+// --- Sleek In-World Target Spotlight & Floor Chevrons (All Command Icons Live on the Bottom Waveform Dock) ---
+function drawActionWorldGuide(g, state, art, pulse) {
+  const { x, py, time, prompt } = state;
+  const w = prompt?.world;
+  if (!w) return;
+
+  const vpy = visualGroundY(py);
+  const propBox = w.targetObj ? propVisualBounds(w.targetObj) : null;
+  const tx = propBox ? propBox.cx : w.x;
+  const ty = propBox ? propBox.y : visualGroundY(w.y);
+  const topY = propBox ? propBox.top - 12 : (w.door ? SIDEWALK_Y - 128 : ty - 154);
+  const col = w.accent || '#dcff54';
+  const isNow = w.kind === 'hit' && pulse > 0.65;
+
+  // 1. Soft vertical spotlight cone shining down on the active target
+  g.save();
+  const beam = g.createLinearGradient(tx, topY - 76, tx, ty + 18);
+  beam.addColorStop(0, 'rgba(255, 245, 112, 0)');
+  beam.addColorStop(0.5, (isNow ? '#fff46b' : col) + '20');
+  beam.addColorStop(1, (isNow ? '#ff58c6' : col) + '3c');
+  g.fillStyle = beam;
+  g.beginPath();
+  g.moveTo(tx - 20, topY - 72);
+  g.lineTo(tx + 20, topY - 72);
+  g.lineTo(tx + 56, ty + 10);
+  g.lineTo(tx - 56, ty + 10);
+  g.closePath();
+  g.fill();
+
+  // Pulsing ground target ring at feet level
+  const ringScale = propBox ? propBox.scale : 1;
+  g.strokeStyle = isNow ? '#fff88f' : col;
+  g.lineWidth = isNow ? 3.5 : 2.4;
+  g.globalAlpha = 0.65 + pulse * 0.35;
+  g.beginPath();
+  g.ellipse(tx, ty + 2, (42 + pulse * 8) * ringScale, (10 + pulse * 2.5) * ringScale, 0, 0, Math.PI * 2);
+  g.stroke();
+
+  // Subtle floating downward pointer arrow right above the target (no duplicate text box clutter!)
+  const bob = Math.sin(time * 8) * 5;
+  const arrowTipY = topY - 6 + bob;
+  g.fillStyle = isNow ? '#fff875' : col;
+  g.strokeStyle = '#150d24';
+  g.lineWidth = 2.5;
+  g.beginPath();
+  g.moveTo(tx, arrowTipY);
+  g.lineTo(tx - 10, arrowTipY - 12);
+  g.lineTo(tx + 10, arrowTipY - 12);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.restore();
+
+  // 2. Flowing animated neon floor chevrons from player toward target
+  const dx = tx - x;
+  if (Math.abs(dx) > 48 && w.kind !== 'hit') {
+    const dir = Math.sign(dx);
+    const span = Math.abs(dx) - 44;
+    const step = 30;
+    const flow = (time * 92) % step;
+    g.save();
+    g.strokeStyle = col;
+    g.lineWidth = 3.2;
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    for (let d = flow; d < span; d += step) {
+      const px = x + dir * (28 + d);
+      const frac = d / Math.max(1, span);
+      const cy = vpy + (ty - vpy) * frac - 4;
+      g.globalAlpha = Math.sin(frac * Math.PI) * 0.9;
+      g.beginPath();
+      g.moveTo(px - dir * 7, cy - 7);
+      g.lineTo(px + dir * 4, cy);
+      g.lineTo(px - dir * 7, cy + 7);
+      g.stroke();
+    }
+    g.restore();
+  }
+}
+
 // --- Particle & Shockwave FX Renderer ---
 function drawEffects(g, fx, now) {
   if (!fx) return;
@@ -609,12 +989,13 @@ function drawEffects(g, fx, now) {
   for (let i = fx.waves.length - 1; i >= 0; i--) {
     const wv = fx.waves[i];
     const age = (now - wv.born) / wv.dur;
+    if (age < 0) continue;
     if (age >= 1) {
       fx.waves.splice(i, 1);
       continue;
     }
     const ease = 1 - Math.pow(1 - age, 3);
-    const r = wv.r0 + (wv.r1 - wv.r0) * ease;
+    const r = Math.max(0.5, wv.r0 + (wv.r1 - wv.r0) * ease);
     g.save();
     g.globalAlpha = (1 - age) * 0.85;
     g.strokeStyle = wv.color;
@@ -628,7 +1009,7 @@ function drawEffects(g, fx, now) {
     g.strokeStyle = '#ffffff';
     g.lineWidth = Math.max(1, (1 - age) * 3.5);
     g.beginPath();
-    g.arc(wv.x, wv.y, r * 0.78, 0, Math.PI * 2);
+    g.arc(wv.x, wv.y, Math.max(0.5, r * 0.78), 0, Math.PI * 2);
     g.stroke();
     g.restore();
   }
@@ -637,6 +1018,7 @@ function drawEffects(g, fx, now) {
   for (let i = fx.arcs.length - 1; i >= 0; i--) {
     const arc = fx.arcs[i];
     const age = (now - arc.born) / arc.dur;
+    if (age < 0) continue;
     if (age >= 1) {
       fx.arcs.splice(i, 1);
       continue;
@@ -663,6 +1045,7 @@ function drawEffects(g, fx, now) {
   for (let i = fx.particles.length - 1; i >= 0; i--) {
     const p = fx.particles[i];
     const age = (now - p.born) / p.dur;
+    if (age < 0) continue;
     if (age >= 1) {
       fx.particles.splice(i, 1);
       continue;
@@ -769,7 +1152,7 @@ function drawOffscreenPointer(g, targetObj, cam, viewW, pulse) {
 
   const isRight = targetObj.x > rightEdge;
   const px = isRight ? W - 26 : 26;
-  const py = 365;
+  const py = 435;
   const bob = Math.sin(pulse * Math.PI * 2) * 4;
   const col = roleColors[targetObj.role] || '#d9fa54';
 
@@ -796,6 +1179,12 @@ function drawOffscreenPointer(g, targetObj, cam, viewW, pulse) {
 }
 
 export function render(g, state) {
+  // Always reset canvas transform & state cleanly every frame (prevents any transform accumulation)
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1;
+  g.filter = 'none';
+  g.setLineDash([]);
+
   const {
     x, lane, py, camera, restored, opened, near, guide, hints,
     phase, time, feedback, move, mode, facing = 1, roleLevels = {}, fx
@@ -847,11 +1236,15 @@ export function render(g, state) {
   // 2. Distant city silhouette parallax layer
   drawDistantSkyline(g, area, cam, sat);
 
-  // 3. World-space 2.5D Camera Transform (Zoomed & Anchored to Horizon)
+  const vpy = visualGroundY(py);
+  const pDepth = playerDepthScale(py);
+
+  // 3. World-space 2.5D Camera Transform (Zoomed & Anchored to Horizon, strictly guarded)
   g.save();
-  g.translate(0, horizonScreenY);
-  g.scale(zoom, zoom);
-  g.translate(-cam, -SIDEWALK_Y);
+  try {
+    g.translate(0, horizonScreenY);
+    g.scale(zoom, zoom);
+    g.translate(-cam, -SIDEWALK_Y);
 
   // Build render queue in world space
   const queue = [];
@@ -893,11 +1286,11 @@ export function render(g, state) {
   const roleCount = {};
   for (const o of objects) roleCount[o.role] = (roleCount[o.role] || 0) + 1;
 
-  // Interactive Music Props & Residents
+  // Interactive Music Props & Residents (with 2.5D depth scaling & visual ground projection)
   for (const o of objects) {
     if (!isShowcase && o.gate !== undefined && !opened.has(o.gate)) continue;
     const s = art.props[o.id];
-    const oyPos = laneY[o.lane];
+    const oyPos = visualGroundY(laneY[o.lane]);
     const isRestored = isShowcase || restored.has(o.id);
     const isPlaying = !isShowcase && state.parts?.[o.role]?.id === o.id;
     const isNear = !isShowcase && near?.id === o.id;
@@ -935,55 +1328,81 @@ export function render(g, state) {
     });
   }
 
-  // Player Heroine with procedural anime motion (direction flip, running lean, beat bob, hit pop)
+  // Player Heroine with continuous 2.5D depth scaling & exhilarating anime snap-dash afterimages
   const playerSprite = art.player;
   if (!isShowcase) {
-    const isMoving = move !== 0;
-    const stride = isMoving ? Math.abs(Math.sin(time * 14.5)) : 0;
+    const isDashing = !!state.dash;
+    const isMoving = move !== 0 || isDashing;
+    const stride = isMoving ? Math.abs(Math.sin(time * 16)) : 0;
     const hitPop = Math.max(0, state.hitAnim ?? 0);
     const laneHop = Math.max(0, state.laneHop ?? 0);
-    const hopY = Math.sin(laneHop * Math.PI) * 26 + stride * 7 + pulse * (state.boost > 0 ? 7 : isMoving ? 3 : 2.5) + hitPop * 9;
-    const lean = isMoving ? move * 0.085 : Math.sin(phase * Math.PI * 2) * 0.015;
-    const sx = (facing < 0 ? -1 : 1) * (1 + hitPop * 0.1 - stride * 0.03);
-    const sy = 1 + hitPop * 0.1 + stride * 0.045;
+    const hopY = (Math.sin(laneHop * Math.PI) * 26 + (isDashing ? 10 : stride * 7) + pulse * (state.boost > 0 ? 7 : isMoving ? 3 : 2.5) + hitPop * 9) * pDepth;
+    const lean = isDashing ? facing * 0.16 : isMoving ? move * 0.085 : Math.sin(phase * Math.PI * 2) * 0.015;
+    const sx = (facing < 0 ? -1 : 1) * pDepth * (1 + hitPop * 0.09 + (isDashing ? 0.08 : -stride * 0.03));
+    const sy = pDepth * (1 + hitPop * 0.09 + (isDashing ? -0.04 : stride * 0.045));
 
     queue.push({
-      z: lane === 1 ? 7 : 5,
+      z: lane === 1 ? 7 : lane === 2 ? 3.8 : 5,
       draw: () => {
-        // Ground contact shadow & neon sneaker aura
-        const shScale = Math.max(0.65, 1 - hopY / 90);
-        oval(g, x, py + 3, 34 * shScale, 8 * shScale, 'rgba(18, 9, 34, 0.44)');
-        if (state.boost > 0 || hitPop > 0.1) {
+        // Translucent neon anime afterimages while snap-dashing
+        if (state.dashGhosts?.length) {
+          for (let i = state.dashGhosts.length - 1; i >= 0; i--) {
+            const gh = state.dashGhosts[i];
+            const age = (time - gh.born) / gh.dur;
+            if (age >= 1) {
+              state.dashGhosts.splice(i, 1);
+              continue;
+            }
+            if (age < 0) continue;
+            const gDepth = playerDepthScale(gh.py);
+            const gVpy = visualGroundY(gh.py);
+            g.save();
+            g.globalAlpha = (1 - age) * 0.42;
+            drawSprite(g, playerSprite, gh.x + playerSprite.ox, gVpy + playerSprite.oy - 8 * gDepth, 1, {
+              scaleX: (gh.facing < 0 ? -1 : 1) * gDepth * 1.04,
+              scaleY: gDepth * 0.97,
+              rotate: gh.facing * 0.14,
+              glow: i % 2 === 0 ? '#5cf7ff' : '#ff52b8',
+              glowStrength: 0.75
+            });
+            g.restore();
+          }
+        }
+
+        // Depth-scaled ground contact shadow & neon sneaker aura
+        const shScale = Math.max(0.62, 1 - hopY / 110) * pDepth;
+        oval(g, x, vpy + 3, 35 * shScale, 8 * shScale, 'rgba(18, 9, 34, 0.46)');
+        if (state.boost > 0 || hitPop > 0.1 || isDashing) {
           g.save();
-          g.strokeStyle = '#ff6ad5';
+          g.strokeStyle = isDashing ? '#5cf7ff' : '#ff6ad5';
           g.lineWidth = 2.5;
-          g.globalAlpha = Math.max(state.boost * 4, hitPop);
+          g.globalAlpha = Math.max(state.boost * 4, hitPop, isDashing ? 0.85 : 0);
           g.beginPath();
-          g.ellipse(x, py + 2, 42 + pulse * 8, 11, 0, 0, Math.PI * 2);
+          g.ellipse(x, vpy + 2, (42 + pulse * 8) * pDepth, 10 * pDepth, 0, 0, Math.PI * 2);
           g.stroke();
           g.restore();
         }
-        drawSprite(g, playerSprite, x + playerSprite.ox, py + playerSprite.oy - hopY, 1, {
+        drawSprite(g, playerSprite, x + playerSprite.ox, vpy + playerSprite.oy - hopY, 1, {
           scaleX: sx,
           scaleY: sy,
           rotate: lean,
-          glow: hitPop > 0.15 ? '#fff275' : '#ff69c8',
-          glowStrength: hitPop > 0.15 ? 0.85 : 0.25 + pulse * 0.18
+          glow: isDashing ? '#5cf7ff' : hitPop > 0.15 ? '#fff275' : '#ff69c8',
+          glowStrength: isDashing ? 0.7 : hitPop > 0.15 ? 0.85 : 0.25 + pulse * 0.18
         });
       }
     });
   } else {
-    // Showcase pose on Title / Stage Select screens (commanding hero presence on right half)
+    // Showcase pose on Title / Stage Select screens (commanding foreground hero next to enlarged storefronts)
     const heroX = cam + viewW * 0.72;
-    const heroY = laneY[0] + 44;
+    const heroY = visualGroundY(laneY[1]) - 8;
     const bob = pulse * 6;
     queue.push({
       z: 7,
       draw: () => {
-        oval(g, heroX, heroY + 4, 42, 10, 'rgba(18, 9, 34, 0.48)');
+        oval(g, heroX, heroY + 4, 46, 10, 'rgba(18, 9, 34, 0.48)');
         drawSprite(g, playerSprite, heroX + playerSprite.ox, heroY + playerSprite.oy - bob, 1, {
-          scaleX: 1.18,
-          scaleY: 1.18 + pulse * 0.03,
+          scaleX: 1.24,
+          scaleY: 1.24 + pulse * 0.03,
           rotate: -0.02 + Math.sin(time * 2.2) * 0.02,
           glow: '#ff69c8',
           glowStrength: 0.4 + pulse * 0.3
@@ -1003,10 +1422,11 @@ export function render(g, state) {
       const col = isLive ? '#5efcff' : '#d2a8ff';
       const start = link.from;
       const end = link.to;
+      const entryY = visualGroundY(laneY[link.entry]) - 4;
       g.save();
       line(g, start, SIDEWALK_Y, end, SIDEWALK_Y, col, link.shortcut ? 5 : 2.8);
-      line(g, start, SIDEWALK_Y, start, laneY[link.entry] - 4, col, 2.2);
-      line(g, end, SIDEWALK_Y, end, laneY[link.entry] - 4, col, 2.2);
+      line(g, start, SIDEWALK_Y, start, entryY, col, 2.2);
+      line(g, end, SIDEWALK_Y, end, entryY, col, 2.2);
 
       // Stylized floating route banner
       const mid = (start + end) / 2;
@@ -1027,7 +1447,7 @@ export function render(g, state) {
     const required = state.goalsGuide?.target;
     if (state.gate && required?.gate === state.gate.id) {
       const px = required.x;
-      const y = laneY[2] + 8;
+      const y = visualGroundY(laneY[2]) + 8;
       const radius = state.stage.range;
       const left = Math.max(state.gate.from, px - radius);
       const right = Math.min(state.gate.to, px + radius);
@@ -1036,10 +1456,7 @@ export function render(g, state) {
     }
   }
 
-  // 5. Road Electro-Waveform Beat Pulse (replaces primitive rectangles)
-  drawBeatWaveform(g, cam, viewW, isShowcase ? 1 : lane, phase, pulse, beatEnergy, area.color, sat);
-
-  // 6. Music Link Pairing Hints (animated glowing tether between linked instruments)
+  // 5. Music Link Pairing Hints (animated glowing tether between linked instruments)
   if (!isShowcase && hints?.length) {
     g.save();
     g.setLineDash([7, 7]);
@@ -1048,8 +1465,8 @@ export function render(g, state) {
       if (opened.size && link !== state.goalsGuide?.link) continue;
       const a = art.props[from.id];
       const b = art.props[to.id];
-      const y1 = laneY[from.lane] + a.oy + a.h * 0.45;
-      const y2 = laneY[to.lane] + b.oy + b.h * 0.45;
+      const y1 = visualGroundY(laneY[from.lane]) + a.oy + a.h * 0.45;
+      const y2 = visualGroundY(laneY[to.lane]) + b.oy + b.h * 0.45;
       const cyan = pulse > 0.5 ? '#8fffff' : '#58e0eecc';
       g.strokeStyle = cyan;
       g.lineWidth = 2.6;
@@ -1058,8 +1475,9 @@ export function render(g, state) {
       g.quadraticCurveTo((from.x + to.x) / 2, Math.min(y1, y2) - 48, to.x, y2);
       g.stroke();
 
+      const toY = visualGroundY(laneY[to.lane]);
       g.setLineDash([]);
-      roundRectPath(g, to.x + b.ox - 7, laneY[to.lane] + b.oy - 7, b.w + 14, b.h + 14, 8);
+      roundRectPath(g, to.x + b.ox - 7, toY + b.oy - 7, b.w + 14, b.h + 14, 8);
       g.strokeStyle = cyan;
       g.lineWidth = 2.2;
       g.stroke();
@@ -1073,7 +1491,7 @@ export function render(g, state) {
     const { object, wait } = guide;
     const s = art.props[object.id];
     const cx = object.x;
-    const top = laneY[object.lane] + s.oy;
+    const top = visualGroundY(laneY[object.lane]) + s.oy;
     const glow = 1 - Math.min(1, wait / (beat * 1.6));
     const spread = 12 + (1 - glow) * 24;
     g.save();
@@ -1090,13 +1508,41 @@ export function render(g, state) {
     g.restore();
   }
 
-  // 8. World-space Particle & Shockwave FX
+  // 8. In-World Animated Iconic Beat Guide (All 12 Stages)
+  if (!isShowcase && state.prompt?.visible && state.prompt.world) {
+    drawActionWorldGuide(g, state, art, pulse);
+  }
+
+  // Click-to-walk neon destination marker on ground
+  if (!isShowcase && state.walkTarget) {
+    const wx = state.walkTarget.x;
+    const wy = visualGroundY(laneY[lane]) + 4;
+    const ws = playerDepthScale(laneY[lane]);
+    const r = (14 + Math.sin(time * 12) * 3) * ws;
+    g.save();
+    g.strokeStyle = '#dcff54';
+    g.lineWidth = 2.4;
+    g.globalAlpha = 0.85;
+    g.beginPath();
+    g.ellipse(wx, wy, r * 1.4, r * 0.4, 0, 0, Math.PI * 2);
+    g.stroke();
+    g.beginPath();
+    g.ellipse(wx, wy, r * 0.55, r * 0.18, 0, 0, Math.PI * 2);
+    g.fillStyle = '#5cf7ff';
+    g.fill();
+    g.restore();
+  }
+
+  // 9. World-space Particle & Shockwave FX
   drawEffects(g, fx, time);
+  } finally {
+    // Always restore camera transform back to screen space (1200x675)
+    g.restore();
+  }
 
-  // Restore camera transform back to screen space (1200x675)
-  g.restore();
+  // 10. Screen-space Pop'n Electro-Waveform Command Dock Line + Approaching Beat Sparks + Orb Explosions
+  drawWaveformDock(g, state, phase, pulse, beatEnergy, area.color, sat);
 
-  // 9. Screen-space Finale Festival Lightwash & Offscreen Target Pointer & Comic Judgment
   if (mode === 'finale') {
     g.save();
     const fGrad = g.createLinearGradient(0, 0, W, H);
@@ -1113,9 +1559,9 @@ export function render(g, state) {
     drawOffscreenPointer(g, state.goalsGuide?.target, cam, viewW, pulse);
   }
 
+  // Big Taiko comic judgment callout floating crisply right above the Judgment Circle!
   if (!isShowcase && feedback && time < feedback.until) {
-    const screenX = Math.max(130, Math.min(W - 130, (x - cam) * zoom));
-    const screenY = Math.max(135, Math.min(H - 135, horizonScreenY + (py - 175 - SIDEWALK_Y) * zoom));
-    drawJudgment(g, screenX, screenY, feedback, state.streak, time);
+    const tm = getTaikoMetrics(!!state.isPortrait);
+    drawJudgment(g, feedback.x ?? tm.hitX, tm.waveY - 76, feedback, state.streak, time);
   }
 }
