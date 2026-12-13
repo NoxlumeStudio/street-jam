@@ -10,7 +10,16 @@ import {
   getTaikoMetrics
 } from './art.js';
 import { Music } from './music.js';
-import { isUnlocked, ranks, evaluatePerformance, loadProgress, saveProgress } from './progress.js';
+import {
+  APP_VERSION,
+  isUnlocked,
+  ranks,
+  evaluatePerformance,
+  analyzeUnmetConditions,
+  recordRunResult,
+  loadProgress,
+  saveProgress
+} from './progress.js';
 
 const $ = id => document.getElementById(id);
 const canvasEl = $('street');
@@ -38,8 +47,8 @@ const ROLE_COLORS = {
   AUX: '#9ee8ff'
 };
 
-const lookahead = 0.085;
-const newPartLead = 0.09;
+const lookahead = 0.105;
+const newPartLead = 0.115;
 
 let selected = stages[0];
 let starting = false;
@@ -47,6 +56,7 @@ let previous = performance.now();
 let lastUI = '';
 let scheduler;
 let pausedAt = null;
+let pausedElapsed = null;
 let pausing = false;
 let pauseIntent = false;
 let manualPause = false;
@@ -81,6 +91,7 @@ const newState = (mode, stage) => ({
   phase: 0,
   time: 0,
   hitAnim: 0,
+  hitResult: 'PERFECT',
   restoreAnim: 0,
   turnAnim: 0,
   laneHop: 0,
@@ -111,6 +122,10 @@ const newState = (mode, stage) => ({
   notes: [],
   activeTarget: null,
   preferredTarget: null,
+  playPhase: 'PREPARING',
+  transitionUntil: 0,
+  transitionNextObj: null,
+  linkCue: null,
   phraseId: 0,
   phraseHits: 0,
   phraseTotal: 4,
@@ -176,6 +191,7 @@ function spawnHitFX(s, obj, result, firstRestore, lane = 1) {
   if (result === 'MISS') return;
 
   s.hitAnim = result === 'PERFECT' ? 1 : 0.72;
+  s.hitResult = result;
   if (firstRestore) s.restoreAnim = 1;
   spawnOrbFX(s, lane, firstRestore ? '#ffe95c' : result === 'PERFECT' ? ORB_LANE_COLORS[lane] : col, firstRestore || result === 'PERFECT');
 
@@ -349,6 +365,7 @@ const show = mode => {
     $('wave-dock').hidden = true;
     $('fever-badge').hidden = true;
     $('now-target').hidden = true;
+    $('link-cue').hidden = true;
     $('tutorial-cue').hidden = true;
     $('link-notice').hidden = true;
   }
@@ -396,19 +413,24 @@ async function syncPause() {
   try {
     if (pauseIntent && pausedAt === null) {
       pausedAt = clock();
+      pausedElapsed = active() ? Math.max(0, pausedAt - state.start) : null;
       if (music.ctx && music.bus && music.ctx.state === 'running') await music.ctx.suspend();
     }
     if (!pauseIntent && pausedAt !== null) {
       if (music.ctx && music.bus && music.ctx.state === 'suspended') await music.ctx.resume();
-      else if (active()) state.start += clock() - pausedAt;
+      if (active() && pausedElapsed !== null) {
+        state.start = clock() - pausedElapsed;
+      }
       pausedAt = null;
+      pausedElapsed = null;
     }
   } catch {
     if (!pauseIntent && pausedAt !== null) {
-      const elapsed = pausedAt - state.start;
+      const elapsed = pausedElapsed ?? Math.max(0, pausedAt - state.start);
       music.stop();
       state.start = clock() - elapsed;
       pausedAt = null;
+      pausedElapsed = null;
     }
   } finally {
     pausing = false;
@@ -563,12 +585,18 @@ function selectStage(stage) {
     const item = stages[stage.area * 3 + i];
     const unlocked = allowed(item.number);
     const record = records[item.number];
+    const cur = record?.current;
+    const leg = record?.legacy;
     button.setAttribute('aria-pressed', String(item === stage));
     button.classList.toggle('locked', !unlocked);
     button.classList.toggle('cleared', !!record?.clear);
+    const rankInfo = cur
+      ? `　RANK ${cur.rank} / ${scoreText(cur.score)}`
+      : leg
+        ? `　旧評価 ${leg.rank} / ${scoreText(leg.score)}`
+        : '';
     status.textContent =
-      'STAGE ' + stageNo(item.number) + '　' + (record?.clear ? 'CLEAR' : unlocked ? 'OPEN' : 'LOCKED') +
-      (record ? '　RANK ' + record.rank + ' / ' + scoreText(record.score) : '');
+      'STAGE ' + stageNo(item.number) + '　' + (record?.clear ? 'CLEAR' : unlocked ? 'OPEN' : 'LOCKED') + rankInfo;
     name.textContent = item.name;
   });
 
@@ -578,9 +606,17 @@ function selectStage(stage) {
   $('stage-theme').textContent = stage.theme;
   $('stage-goal').textContent = '目標　' + stage.objective;
   const best = records[stage.number];
-  $('stage-best').textContent = best
-    ? `ベスト ${scoreText(best.score)}　／　最高ランク ${best.rank}` + (best.bestAccuracy !== null && best.bestAccuracy !== undefined ? `　／　最高精度 ${best.bestAccuracy}%` : '')
-    : 'ベスト —　／　最高ランク —';
+  const curBest = best?.current;
+  const legBest = best?.legacy;
+  if (curBest) {
+    const accStr = curBest.bestAccuracy !== null && curBest.bestAccuracy !== undefined ? `　／　最高精度 ${curBest.bestAccuracy}%` : '';
+    const legNote = legBest ? `　（旧評価 LEGACY：${legBest.rank}）` : '';
+    $('stage-best').textContent = `ベスト ${scoreText(curBest.score)}　／　最高ランク ${curBest.rank}${accStr}${legNote}`;
+  } else if (legBest) {
+    $('stage-best').textContent = `現行ベスト 未記録　／　旧評価（LEGACY）${scoreText(legBest.score)}・RANK ${legBest.rank}`;
+  } else {
+    $('stage-best').textContent = 'ベスト —　／　最高ランク —';
+  }
 
   const routesEl = $('stage-routes');
   if (stage.routeChoices?.length) {
@@ -673,29 +709,39 @@ function renderRouteCards(stage, focusIdx) {
 
     card.append(head, place, rows, unlock);
     card.onclick = () => {
+      if (routeFocusIndex !== idx) {
+        routeFocusIndex = idx;
+        music.playUI('click');
+        syncRouteCardSelection(stage);
+      } else {
+        music.playUI('start');
+        launchStagePlay(stage, rc);
+      }
+    };
+    card.ondblclick = () => {
       routeFocusIndex = idx;
       music.playUI('start');
       launchStagePlay(stage, rc);
     };
-    card.onmouseenter = () => {
-      if (routeFocusIndex !== idx) {
-        routeFocusIndex = idx;
-        syncRouteCardSelection();
-      }
-    };
     container.append(card);
   });
+  syncRouteCardSelection(stage);
 }
 
-function syncRouteCardSelection() {
+function syncRouteCardSelection(stage = state.stage) {
   const cards = [...$('route-cards').querySelectorAll('.route-card')];
   cards.forEach((el, idx) => el.setAttribute('aria-checked', String(idx === routeFocusIndex)));
+  const chosen = stage?.routeChoices?.[routeFocusIndex] || stage?.routeChoices?.[0];
+  if (chosen) {
+    $('route-confirm').innerHTML = `「${chosen.name}」でスタート <span>✦</span>`;
+  }
 }
 
 function openRouteSelect(stage, defaultRouteId = null) {
   manualPause = false;
   pauseIntent = false;
   pausedAt = null;
+  pausedElapsed = null;
   music.stop();
   clearInterval(scheduler);
   clearInput();
@@ -800,7 +846,10 @@ function schedule() {
     const t = stepTime + (i % 2 ? (stage.music.swing ?? 0) * stage.step : 0);
     if (t >= now - 0.035) {
       try {
-        music.schedule(i, Math.max(t, now), s.audible, stage.music, live.length, routeStyle);
+        music.schedule(i, Math.max(t, now), s.audible, stage.music, live.length, routeStyle, {
+          stageNumber: stage.number,
+          openedCount: s.opened.size
+        });
       } catch {}
     }
   }
@@ -826,7 +875,7 @@ function settle(s, now) {
         s.scoredLinks.add(link.id);
         s.score += 400;
       }
-      s.notice = { text: `MUSIC LINK! ${link.name} OPEN!`, until: elapsed + 3.2 };
+      s.linkCue = { text: `✦ MUSIC LINK！${link.name} 開放`, until: elapsed + 2.4 };
       spawnLinkFX(s, link);
       music.playLinkOpen();
     }
@@ -865,6 +914,8 @@ function queueFinale(s, elapsed, clear) {
   s.goalsGuide = null;
   s.notes = [];
   s.activeTarget = null;
+  s.transitionNextObj = null;
+  s.playPhase = clear ? 'STAGE_CLEAR' : 'PREPARING';
   s.dash = null;
   s.move = 0;
   s.finaleCamera = s.camera;
@@ -1014,6 +1065,26 @@ export function buildStageRolePhrase(stage, obj, selectedRoute, phraseId = 0) {
     }
   }
 
+  // STAGE 02 (DECORA MARKET — Dance Pop): 4-note phrases on EVERY role (incl. HARM) so 1 miss never traps player in an extra loop!
+  if (style === 'dancepop') {
+    if (rStyle === 'club' || obj.lane === 1 || obj.id === 'h') {
+      const nightBank = {
+        BASS: [{ b: 0, l: 1 }, { b: 1, l: 0 }, { b: 2.5, l: 4 }, { b: 3.5, l: 2 }],
+        MELODY: [{ b: 0, l: 3 }, { b: 1, l: 4 }, { b: 2, l: 1 }, { b: 3, l: 2 }],
+        AUX: [{ b: 0, l: 4 }, { b: 1, l: 3 }, { b: 2, l: 0 }, { b: 3, l: 2 }],
+        VOICE: [{ b: 0, l: 0 }, { b: 0.75, l: 3 }, { b: 2, l: 4 }, { b: 3, l: 2 }]
+      };
+      return nightBank[obj.role] || [{ b: 0, l: 1 }, { b: 1, l: 3 }, { b: 2, l: 4 }, { b: 3, l: 2 }];
+    }
+    const decoraBank = {
+      DRUM: [{ b: 0, l: 0 }, { b: 1, l: 4 }, { b: 2, l: 1 }, { b: 3, l: 2 }],
+      SYNTH: [{ b: 0, l: 0 }, { b: 0.75, l: 3 }, { b: 2, l: 4 }, { b: 3, l: 2 }],
+      HARM: [{ b: 0, l: 1 }, { b: 1, l: 3 }, { b: 2, l: 4 }, { b: 3, l: 2 }],
+      PERC: [{ b: 0, l: 4 }, { b: 1, l: 0 }, { b: 2, l: 3 }, { b: 3, l: 2 }]
+    };
+    return decoraBank[obj.role] || [{ b: 0, l: 0 }, { b: 1, l: 3 }, { b: 2, l: 4 }, { b: 3, l: 2 }];
+  }
+
   // STAGE 03 (Hyperpop 148 BPM): Breathable spaced pairs so fast BPM feels awesome, not punishing
   if (style === 'hyperpop') {
     return obj.variant
@@ -1044,6 +1115,20 @@ export function buildStageRolePhrase(stage, obj, selectedRoute, phraseId = 0) {
     return [{ b: 0, l: 0 }, { b: 1, l: 4 }, { b: 2, l: 1 }, { b: 3, l: 3 }, { b: 4, l: 2 }];
   }
 
+  // STAGE 06 (RETRO MUSIC PLAZA — Future Funk): Clear 6-step arc building to a memorable Chorus Climax!
+  if (style === 'futurefunk') {
+    const funkBank = {
+      a: [{ b: 0, l: 0 }, { b: 1, l: 4 }, { b: 2, l: 0 }, { b: 3, l: 1 }, { b: 3.5, l: 2 }],
+      b: [{ b: 0, l: 1 }, { b: 0.75, l: 1 }, { b: 1.5, l: 4 }, { b: 2.5, l: 3 }, { b: 3.5, l: 2 }],
+      c: [{ b: 0, l: 0 }, { b: 0.5, l: 3 }, { b: 1.5, l: 4 }, { b: 2.5, l: 3 }, { b: 3.5, l: 2 }],
+      d: [{ b: 0, l: 3 }, { b: 0.75, l: 4 }, { b: 1.5, l: 0 }, { b: 2.5, l: 3 }, { b: 3.5, l: 2 }],
+      f: [{ b: 0.5, l: 4 }, { b: 1, l: 0 }, { b: 2, l: 4 }, { b: 2.5, l: 1 }, { b: 3.5, l: 2 }],
+      // Chorus climax ("住民コーラス") — wide joyful call-and-response phrase after break!
+      e: [{ b: 0, l: 0 }, { b: 1, l: 4 }, { b: 2, l: 3 }, { b: 3, l: 4 }, { b: 4, l: 2 }]
+    };
+    if (funkBank[obj.id]) return funkBank[obj.id];
+  }
+
   // STAGE 07 (GRAFFITI ALLEY — Hip Hop 96 BPM): Laid-back boom-bap syncopation vs Underpass rap-flow bursts
   if (style === 'hiphop') {
     if (rStyle === 'club' || obj.id === 'c' || obj.id === 'd' || obj.id === 'f') {
@@ -1055,15 +1140,12 @@ export function buildStageRolePhrase(stage, obj, selectedRoute, phraseId = 0) {
   // STAGE 08 (SKATE PARK — Breakbeats): Distinct Ramp vs Rail vs Handrail Bass break-syncopation!
   if (style === 'breakbeats') {
     if (obj.id === 'a') {
-      // Skate Ramp: heavy breakbeat kick-snare-drop
       return [{ b: 0, l: 0 }, { b: 0.75, l: 1 }, { b: 2, l: 4 }, { b: 2.75, l: 0 }, { b: 3.5, l: 2 }];
     }
     if (obj.id === 'd') {
-      // Rail Percussion: rapid metallic grind doubles
       return [{ b: 0, l: 4 }, { b: 0.5, l: 4 }, { b: 1.5, l: 0 }, { b: 2, l: 0 }, { b: 3, l: 2 }];
     }
     if (obj.id === 'e') {
-      // Handrail Bass: off-beat low slam
       return [{ b: 0.5, l: 1 }, { b: 1.5, l: 3 }, { b: 2.5, l: 1 }, { b: 3.25, l: 4 }, { b: 4, l: 2 }];
     }
   }
@@ -1086,31 +1168,37 @@ export function buildStageRolePhrase(stage, obj, selectedRoute, phraseId = 0) {
     }
   }
 
-  // STAGE 11 (CYBER POP CITY — Techno): Hypnotic layered 8th-note pulse build-up
+  // STAGE 11 (CYBER POP CITY — Techno): 5-step West-to-East district escalation to Relay Tower climax
   if (style === 'techno') {
-    return obj.x > 700
-      ? [{ b: 0, l: 0 }, { b: 0.5, l: 1 }, { b: 1, l: 3 }, { b: 1.5, l: 4 }, { b: 2.5, l: 2 }]
-      : [{ b: 0, l: 0 }, { b: 0.5, l: 4 }, { b: 1.5, l: 3 }, { b: 2.5, l: 1 }, { b: 3.5, l: 2 }];
+    const technoBank = {
+      a: [{ b: 0, l: 0 }, { b: 1, l: 4 }, { b: 2, l: 0 }, { b: 3, l: 4 }, { b: 3.5, l: 2 }],
+      b: [{ b: 0, l: 3 }, { b: 0.5, l: 3 }, { b: 1.5, l: 4 }, { b: 2.5, l: 0 }, { b: 3.5, l: 2 }],
+      c: [{ b: 0, l: 0 }, { b: 0.5, l: 1 }, { b: 1, l: 3 }, { b: 1.5, l: 4 }, { b: 2.5, l: 2 }],
+      e: [{ b: 0, l: 1 }, { b: 0.75, l: 4 }, { b: 1.5, l: 1 }, { b: 2.25, l: 3 }, { b: 3, l: 2 }],
+      f: [{ b: 0, l: 0 }, { b: 0.5, l: 1 }, { b: 1, l: 3 }, { b: 1.5, l: 4 }, { b: 2.5, l: 3 }, { b: 3.5, l: 2 }]
+    };
+    if (technoBank[obj.id]) return technoBank[obj.id];
   }
 
-  // STAGE 12 (FINAL FESTIVAL — 4-Area Musical Medley Climax!)
+  // STAGE 12 (FINAL FESTIVAL — True 4-District Medley Climax!)
   if (style === 'festival') {
-    if (obj.id === 'a' || obj.id === 'b') {
-      // Act 1: Harajuku Electropop bounce
-      return [{ b: 0, l: 0 }, { b: 1, l: 4 }, { b: 2, l: 3 }, { b: 2.5, l: 1 }, { b: 3.5, l: 2 }];
-    }
-    if (obj.id === 'c') {
+    const medleyBank = {
+      // Act 1: Harajuku Electropop
+      a: [{ b: 0, l: 0 }, { b: 1, l: 4 }, { b: 2, l: 0 }, { b: 3, l: 3 }, { b: 3.5, l: 2 }],
+      b: [{ b: 0, l: 1 }, { b: 1, l: 3 }, { b: 2, l: 4 }, { b: 2.5, l: 1 }, { b: 3.5, l: 2 }],
       // Act 2: Retro Chiptune 8-bit arpeggio
-      return [{ b: 0, l: 0 }, { b: 0.5, l: 3 }, { b: 1, l: 4 }, { b: 2, l: 3 }, { b: 2.5, l: 0 }, { b: 3.5, l: 2 }];
-    }
-    if (obj.id === 'd' || obj.id === 'e') {
-      // Act 3: Underground Breakbeat / Garage syncopation
-      return [{ b: 0, l: 4 }, { b: 0.75, l: 1 }, { b: 1.75, l: 0 }, { b: 2.5, l: 3 }, { b: 3.5, l: 2 }];
-    }
-    if (obj.id === 'h' || obj.id === 'i') {
-      // Act 4: Grand Festival Climax Vocal/Chorus!
-      return [{ b: 0, l: 0 }, { b: 0.5, l: 3 }, { b: 1, l: 4 }, { b: 2, l: 2 }, { b: 2.5, l: 1 }, { b: 3.5, l: 2 }];
-    }
+      c: [{ b: 0, l: 0 }, { b: 0.5, l: 3 }, { b: 1, l: 4 }, { b: 2, l: 3 }, { b: 2.5, l: 0 }, { b: 3.5, l: 2 }],
+      // Act 3: Underground Breakbeat & Garage syncopation
+      d: [{ b: 0, l: 4 }, { b: 0.5, l: 4 }, { b: 1.5, l: 0 }, { b: 2.5, l: 1 }, { b: 3.5, l: 2 }],
+      e: [{ b: 0, l: 1 }, { b: 0.75, l: 3 }, { b: 1.75, l: 4 }, { b: 2.5, l: 0 }, { b: 3.5, l: 2 }],
+      // Act 4: Neon Future driving synth & signal pulse
+      f: [{ b: 0, l: 1 }, { b: 0.75, l: 0 }, { b: 1.5, l: 4 }, { b: 2.25, l: 3 }, { b: 3, l: 2 }],
+      g: [{ b: 0, l: 4 }, { b: 0.5, l: 3 }, { b: 1.5, l: 0 }, { b: 2.5, l: 4 }, { b: 3.5, l: 2 }],
+      // Grand Finale: 4-District Medley Vocal Climax!
+      h: [{ b: 0, l: 0 }, { b: 0.5, l: 3 }, { b: 1, l: 4 }, { b: 2, l: 2 }, { b: 2.5, l: 1 }, { b: 3.5, l: 2 }],
+      i: [{ b: 0, l: 1 }, { b: 0.5, l: 3 }, { b: 1.5, l: 4 }, { b: 2.5, l: 3 }, { b: 3.5, l: 2 }]
+    };
+    if (medleyBank[obj.id]) return medleyBank[obj.id];
   }
 
   // Default: Role-characteristic rhythm bank rotated cleanly by phraseId + variant + stage
@@ -1132,12 +1220,13 @@ function spawnInstrumentPhrase(s, obj) {
   const { beat } = s.stage;
   const template = buildStageRolePhrase(s.stage, obj, s.selectedRoute, s.phraseId);
   const currentBeat = s.time / beat;
-  const firstBeat = Math.max(Math.ceil(currentBeat + 2.5), s.nextPhraseBeat);
+  const firstBeat = Math.max(Math.ceil(currentBeat + 2.2), s.nextPhraseBeat);
 
   s.phraseId++;
   s.phraseHits = 0;
   s.phraseTotal = template.length;
   s.activeTarget = obj;
+  s.playPhase = 'PLAYING';
   s.notes = template.map((pt, idx) => ({
     id: `${s.phraseId}-${idx}`,
     phraseId: s.phraseId,
@@ -1151,7 +1240,7 @@ function spawnInstrumentPhrase(s, obj) {
     deltaMs: null
   }));
   const spanBeats = template.length ? template[template.length - 1].b : 3;
-  s.nextPhraseBeat = firstBeat + Math.ceil(spanBeats) + 1.8;
+  s.nextPhraseBeat = firstBeat + Math.ceil(spanBeats) + 1.5;
 }
 
 function completeInstrument(s, obj, t, perfectPhrase) {
@@ -1175,25 +1264,28 @@ function completeInstrument(s, obj, t, perfectPhrase) {
   }
   s.parts[obj.role] = obj;
 
-  // Lock this instrument seamlessly into the live beat-aligned looping soundtrack!
+  // Lock this instrument strictly on the next beat-aligned boundary >= s.nextStep (zero off-beat audio drift!)
   const switchSteps = stage.music.beatsPerSwitch * 4;
-  const next = Math.ceil((t + newPartLead) / (stage.step * switchSteps)) * switchSteps;
+  const minStep = Math.ceil(s.nextStep / switchSteps) * switchSteps;
+  const timeStep = Math.ceil((t + newPartLead) / (stage.step * switchSteps)) * switchSteps;
+  const next = Math.max(minStep, timeStep);
   if (s.pending[obj.role]?.object !== obj) {
     if (s.audible[obj.role] === obj) delete s.pending[obj.role];
     else s.pending[obj.role] = { step: next, object: obj };
   }
 
   // Trigger any newly completed Music Link doors immediately!
+  const openedLinks = [];
   const liveNow = matchingLinks(stage, s.parts);
   s.live = new Set(liveNow.map(l => l.id));
   for (const link of liveNow) {
     if (s.opened.has(link.id) || t > stage.seconds) continue;
     s.opened.add(link.id);
+    openedLinks.push(link);
     if (!s.scoredLinks.has(link.id)) {
       s.scoredLinks.add(link.id);
       s.score += 400;
     }
-    s.notice = { text: `MUSIC LINK! ${link.name} OPEN!`, until: t + 3.2 };
     if (stage.number === 1 && s.tutorialStage < 3) s.tutorialStage = 3;
     spawnLinkFX(s, link);
     music.playLinkOpen();
@@ -1206,6 +1298,7 @@ function completeInstrument(s, obj, t, perfectPhrase) {
   }
   s.preferredTarget = null;
   checkGoal(s, t);
+  return { firstRestore, openedLinks };
 }
 
 function chooseNextTarget(s) {
@@ -1249,8 +1342,40 @@ function chooseNextTarget(s) {
   return list.sort((a, b) => Math.abs(a.x - s.x) - Math.abs(b.x - s.x))[0] || null;
 }
 
+// Stand cleanly beside large/standing objects (vending machines, cabinets, speakers, residents)
+// so heroine NEVER overlaps them while staying comfortably inside stage.range!
+export function standXForObject(stage, obj, gate = null) {
+  const minX = (gate?.from ?? 38) + 14;
+  const maxX = (gate?.to ?? stage.length - 38) - 14;
+  const bounds = propVisualBounds(obj);
+  const needsOffset = bounds.w >= 76 || bounds.h >= 120 || ['SYNTH', 'VOICE', 'HARM', 'DRUM', 'MELODY', 'BASS'].includes(obj.role);
+  if (!needsOffset) return Math.max(minX, Math.min(maxX, obj.x));
+
+  const maxAllowed = Math.max(44, (stage.range ?? 78) - 10);
+  const off = Math.min(maxAllowed, Math.max(50, Math.round(bounds.w * 0.46 + 18)));
+  const leftCand = obj.x - off;
+  const rightCand = obj.x + off;
+
+  const sameLaneOthers = stage.objects.filter(o => o.id !== obj.id && o.lane === obj.lane);
+  const clearance = x => sameLaneOthers.reduce((m, o) => Math.min(m, Math.abs(o.x - x)), Infinity);
+
+  const leftOk = leftCand >= minX;
+  const rightOk = rightCand <= maxX;
+  if (leftOk && rightOk) {
+    return clearance(leftCand) >= clearance(rightCand) ? leftCand : rightCand;
+  }
+  if (leftOk) return leftCand;
+  if (rightOk) return rightCand;
+  return Math.max(minX, Math.min(maxX, obj.x));
+}
+
 function startAutoDashTo(s, obj) {
   if (!obj) return;
+  const faceObj = () => {
+    const dir = Math.sign(obj.x - s.x);
+    if (dir !== 0) setFacing(s, dir);
+  };
+
   if (s.lane === 2 && obj.gate !== s.gate?.id) {
     const exitLane = s.gate?.entry ?? 0;
     s.lane = exitLane;
@@ -1272,7 +1397,9 @@ function startAutoDashTo(s, obj) {
         s.lane = 2;
         s.laneHop = 1;
         music.playLaneMove(true);
-        if (Math.abs(obj.x - s.x) > 12) launchDash(s, obj.x);
+        const standX = standXForObject(s.stage, obj, gate);
+        if (Math.abs(standX - s.x) > 10) launchDash(s, standX, faceObj);
+        else faceObj();
       });
       return;
     }
@@ -1284,13 +1411,69 @@ function startAutoDashTo(s, obj) {
     s.laneHop = 1;
     music.playLaneMove(false);
   }
-  launchDash(s, obj.x);
+  const activeGate = obj.lane === 2 ? s.gate : null;
+  const standX = standXForObject(s.stage, obj, activeGate);
+  launchDash(s, standX, faceObj);
+}
+
+function beginTransitionToNext(s, finishedObj, openedLinks = []) {
+  const { stage } = s;
+  const nextObj = chooseNextTarget(s);
+  s.notes = [];
+
+  if (!nextObj) return;
+
+  const hasLink = openedLinks.length > 0;
+  const isFinalTarget = stage.goals.some(g => g.hits.length && g.hits[g.hits.length - 1] === nextObj.id);
+  const isStage06Chorus = stage.number === 6 && nextObj.id === 'e';
+  const isStage12Finale = stage.number === 12 && nextObj.id === 'h';
+
+  if (hasLink) {
+    const linkNames = openedLinks.map(l => l.name).join('・');
+    s.playPhase = isFinalTarget ? 'FINAL_UNLOCKED' : 'LINK_OPENED';
+    s.linkCue = {
+      text: isStage06Chorus
+        ? `✦ ${linkNames} 開放！コーラス突入「${nextObj.label}」`
+        : isStage12Finale
+          ? `✦ 最終会場開放！4地区メドレー「${nextObj.label}」`
+          : isFinalTarget
+            ? `✦ ${linkNames} 開放 → 最終対象「${nextObj.label}」`
+            : `✦ MUSIC LINK！${linkNames} 開放`,
+      until: s.time + 2.4
+    };
+  } else {
+    s.playPhase = 'MOVING';
+  }
+
+  const pauseDur = isStage12Finale ? 1.05 : isStage06Chorus ? 0.95 : hasLink ? 0.68 : 0.34;
+  s.transitionNextObj = nextObj;
+  s.transitionUntil = s.time + pauseDur;
+  s.activeTarget = nextObj;
+
+  if (nextObj !== finishedObj || Math.abs(standXForObject(stage, nextObj, nextObj.lane === 2 ? s.gate : null) - s.x) > 16 || nextObj.lane !== s.lane) {
+    startAutoDashTo(s, nextObj);
+  }
 }
 
 function updateAutoCruiseAndNotes(s, now) {
   const { stage } = s;
   const goodWin = stage.chart?.goodWin ?? Math.max(0.22, stage.beat * 0.46);
   const { hitX } = getTaikoMetrics(s.isPortrait);
+
+  // 0. Handle clean transition / link-open / dash period (ZERO redundant notes or input demanded!)
+  if (s.transitionNextObj) {
+    const nextObj = s.transitionNextObj;
+    if (s.time >= s.transitionUntil && !s.dash) {
+      s.transitionNextObj = null;
+      s.nextPhraseBeat = Math.ceil(s.time / stage.beat + 1.4);
+      spawnInstrumentPhrase(s, nextObj);
+    } else if (s.dash && s.playPhase !== 'LINK_OPENED' && s.playPhase !== 'FINAL_UNLOCKED') {
+      s.playPhase = 'MOVING';
+    } else if (!s.dash && s.playPhase === 'MOVING') {
+      s.playPhase = 'PREPARING';
+    }
+    return;
+  }
 
   // 1. Check for unpressed missed notes past +goodWin (NEVER attach fake EARLY/LATE!)
   for (const n of s.notes) {
@@ -1309,23 +1492,22 @@ function updateAutoCruiseAndNotes(s, now) {
   if (s.notes.length > 0 && pendingNotes.length === 0) {
     const finishedObj = s.activeTarget;
     const req = finishedObj ? requiredHitsFor(stage, finishedObj) : 3;
-    const objDone = finishedObj && (s.objHits[finishedObj.id] ?? 0) >= req;
+    const objDone = finishedObj && ((s.objHits[finishedObj.id] ?? 0) >= req || s.restored.has(finishedObj.id));
     const perfectPhrase = s.phraseHits >= s.phraseTotal;
     s.notes = [];
 
     if (finishedObj && objDone) {
-      completeInstrument(s, finishedObj, s.time, perfectPhrase);
+      const { openedLinks } = completeInstrument(s, finishedObj, s.time, perfectPhrase);
       settle(s, now);
+      if (s.finaleAt !== undefined) return;
+      beginTransitionToNext(s, finishedObj, openedLinks);
+      return;
     }
-    if (s.finaleAt !== undefined) return;
 
-    // Only advance to next instrument once current instrument reached its honest restore threshold!
-    const nextObj = objDone ? chooseNextTarget(s) : finishedObj || chooseNextTarget(s);
-    if (nextObj) {
-      if (nextObj !== finishedObj || Math.abs(nextObj.x - s.x) > 24 || nextObj.lane !== s.lane) {
-        startAutoDashTo(s, nextObj);
-      }
-      spawnInstrumentPhrase(s, nextObj);
+    // Current instrument still needs more hits: cleanly prepare next phrase on SAME object
+    if (finishedObj) {
+      s.playPhase = 'PREPARING';
+      spawnInstrumentPhrase(s, finishedObj);
     }
     return;
   }
@@ -1334,8 +1516,11 @@ function updateAutoCruiseAndNotes(s, now) {
   if (s.notes.length === 0 && !s.activeTarget) {
     const first = chooseNextTarget(s);
     if (first) {
+      s.activeTarget = first;
+      s.transitionNextObj = first;
+      s.transitionUntil = s.time + 0.28;
+      s.playPhase = 'MOVING';
       startAutoDashTo(s, first);
-      spawnInstrumentPhrase(s, first);
     }
   }
 }
@@ -1347,6 +1532,12 @@ function hitLane(lane) {
   const t = now - s.start;
   const { stage } = s;
   settle(s, now);
+
+  // Ignore taps cleanly during zero-input move/link transition windows
+  if (s.transitionNextObj || s.notes.length === 0) {
+    flashOrbPress(lane);
+    return;
+  }
 
   const perfectWin = stage.chart?.perfectWin ?? Math.max(0.12, stage.beat * 0.26);
   const goodWin = stage.chart?.goodWin ?? Math.max(0.22, stage.beat * 0.46);
@@ -1412,6 +1603,7 @@ function hitLane(lane) {
   s.objHits[best.obj.id] = newHits;
   const req = requiredHitsFor(stage, best.obj);
   const justRestoredNow = !s.restored.has(best.obj.id) && newHits >= req;
+  const justReactivatedNow = s.restored.has(best.obj.id) && s.parts[best.obj.role] !== best.obj && newHits >= req;
 
   if (stage.number === 1 && s.tutorialStage < 1) s.tutorialStage = 1;
 
@@ -1446,10 +1638,14 @@ function hitLane(lane) {
   spawnHitFX(s, best.obj, result, justRestoredNow, hitLaneIdx);
   s.lastObject = best.obj.id;
 
-  // If this exact hit fulfilled restoration AND was not already restored, bloom immediately!
-  if (justRestoredNow) {
-    completeInstrument(s, best.obj, t, best.phraseLast && s.phraseHits >= s.phraseTotal);
+  // Immediately complete restoration & transition — ZERO leftover notes on an already-restored object!
+  if (justRestoredNow || justReactivatedNow) {
+    s.playPhase = 'RESTORED';
+    s.notes = [];
+    const { openedLinks } = completeInstrument(s, best.obj, t, s.phraseHits >= req);
     settle(s, now);
+    if (s.finaleAt !== undefined) return;
+    beginTransitionToNext(s, best.obj, openedLinks);
   }
 }
 
@@ -1510,7 +1706,8 @@ function launchDash(s, toX, onArrive = null) {
   }
   const dir = Math.sign(targetX - s.x);
   setFacing(s, dir);
-  const nowSec = performance.now() / 1000;
+  // Shared Web Audio timeline (s.time) so dashes stay 100% synced across pause/resume!
+  const startSec = s.time;
   const dur = Math.min(0.32, Math.max(0.14, 0.12 + dist * 0.00028));
 
   const ghostSteps = dist > 140 ? 4 : 2;
@@ -1542,7 +1739,7 @@ function launchDash(s, toX, onArrive = null) {
     });
   }
 
-  s.dash = { fromX: s.x, toX: targetX, start: nowSec, dur, onArrive };
+  s.dash = { fromX: s.x, toX: targetX, start: startSec, dur, onArrive };
   music.playDash(dir);
 }
 
@@ -1704,35 +1901,41 @@ window.addEventListener('blur', () => {
   clearInput();
 });
 
-// --- Results & Ending (Normalized Performance Evaluation + Replay Flow) ---
+// --- Results & Ending (Ver.3.1 Accurate Failure Reasons + Strict Legacy/Current Separation) ---
 function result() {
   const s = state;
   const { stage } = s;
   s.mode = 'results';
   manualPause = false;
+  pausedAt = null;
+  pausedElapsed = null;
   music.stop();
   clearInterval(scheduler);
   clearInput();
   music.playResult(s.clear);
 
-  const perf = evaluatePerformance({ counts: s.counts, maxCombo: s.maxCombo, clear: s.clear });
+  const unmetSummary = s.clear
+    ? null
+    : analyzeUnmetConditions(stage, {
+        restored: s.restored,
+        opened: s.opened,
+        parts: Object.keys(s.parts).length,
+        selectedRoute: s.selectedRoute?.id ?? null
+      });
+  const perf = evaluatePerformance({ counts: s.counts, maxCombo: s.maxCombo, clear: s.clear, unmetSummary });
   const { rank, accuracy, maxCombo, nextGoal } = perf;
-  const prior = records[stage.number];
-  const routesCleared = new Set(prior?.routesCleared || []);
-  if (s.clear && s.selectedRoute) routesCleared.add(s.selectedRoute.id);
 
-  const isNewBest = !prior || s.score > prior.score || ranks.indexOf(rank) < ranks.indexOf(prior.rank);
-  const bestRank = prior && ranks.indexOf(prior.rank) < ranks.indexOf(rank) ? prior.rank : rank;
-
-  records[stage.number] = {
-    clear: s.clear || !!prior?.clear,
-    score: Math.max(s.score, prior?.score ?? 0),
-    rank: bestRank,
-    routesCleared: [...routesCleared],
-    bestAccuracy: Math.max(accuracy, prior?.bestAccuracy ?? 0),
-    bestCombo: Math.max(maxCombo, prior?.bestCombo ?? 0),
-    scoreVersion: 3
-  };
+  // Record under Ver.3.1 current rules ONLY — legacy records remain strictly isolated!
+  const saved = recordRunResult(records[stage.number], {
+    score: s.score,
+    rank,
+    accuracy,
+    maxCombo,
+    clear: s.clear,
+    routeId: s.selectedRoute?.id ?? null
+  });
+  records[stage.number] = saved.record;
+  const routesCleared = new Set(saved.record.routesCleared || []);
   persist();
 
   $('result-stage').textContent = 'STAGE ' + stageNo(stage.number) + '　／　' + stage.name;
@@ -1741,7 +1944,7 @@ function result() {
   rankEl.textContent = rank;
   rankEl.className = 'rank-stamp rank-' + rank;
   $('total').textContent = scoreText(s.score);
-  $('result-new-best').hidden = !(s.clear && isNewBest);
+  $('result-new-best').hidden = !(s.clear && saved.isNewBest);
   $('result-route-line').textContent = s.selectedRoute ? `選択ルート：${s.selectedRoute.name}` : stage.music.genre;
 
   // Timing tendency insight derived from real recorded input deltas (ms)
@@ -1769,10 +1972,41 @@ function result() {
   addRow(`リンク成立　${s.opened.size} / ${stage.links.length}`);
   if (timingTrend) addRow(timingTrend, true);
 
+  // Explicit failure reason & unmet clear conditions block (NEVER prompts already-opened links!)
+  const failEl = $('result-failure');
+  failEl.replaceChildren();
+  if (!s.clear && unmetSummary) {
+    failEl.hidden = false;
+    const head = document.createElement('div');
+    head.className = 'rf-head';
+    head.textContent = unmetSummary.headline;
+    failEl.append(head);
+
+    if (unmetSummary.alreadyDone.length) {
+      const doneRow = document.createElement('div');
+      doneRow.className = 'rf-done';
+      doneRow.textContent = '達成済み：' + unmetSummary.alreadyDone.join(' ／ ');
+      failEl.append(doneRow);
+    }
+
+    const list = document.createElement('ul');
+    list.className = 'rf-list';
+    for (const item of unmetSummary.unmetItems) {
+      const li = document.createElement('li');
+      li.textContent = item;
+      list.append(li);
+    }
+    failEl.append(list);
+  } else {
+    failEl.hidden = true;
+  }
+
   $('result-next-rank').textContent = nextGoal;
-  $('result-goal').textContent = s.opened.size
-    ? '開放エリア　' + stage.links.filter(l => s.opened.has(l.id)).map(l => l.name).join(' ／ ')
-    : '目標　' + stage.objective;
+  $('result-goal').textContent = s.clear
+    ? (s.opened.size
+        ? '開放エリア　' + stage.links.filter(l => s.opened.has(l.id)).map(l => l.name).join(' ／ ')
+        : '目標達成　' + stage.objective)
+    : 'クリア条件　' + stage.objective;
 
   // TRY ANOTHER ROUTE button (shown ONLY on stages with alternative routes!)
   const altBtn = $('try-route');
@@ -1806,7 +2040,13 @@ function result() {
   const button = $('next-stage');
   const final = s.clear && stage.number === 12;
   button.hidden = !s.clear || (!final && !next);
-  button.textContent = final ? 'エンディング ✦' : '次：' + (next?.name ?? '');
+  if (final) {
+    button.textContent = 'エンディング ✦';
+  } else if (next) {
+    button.textContent = next.number < stage.number
+      ? `未クリア：STAGE ${stageNo(next.number)} ${next.name}`
+      : `次のステージ：${next.name}`;
+  }
   button.onclick = final ? ending : next ? () => openMap(next) : null;
   resultPointerButton = null;
   show('results');
@@ -1888,10 +2128,10 @@ function updateUI(s) {
   const time = Math.max(0, Math.ceil(stage.seconds - s.time));
   const count = s.restored.size;
   const link = buildProgressionRibbon(s);
-  const noticeVisible = s.notice && s.time < s.notice.until;
+  const cueVisible = s.linkCue && s.time < s.linkCue.until;
 
   const shownScore = Math.round(s.displayScore);
-  const value = [time, shownScore, count, link, noticeVisible ? s.notice.text : ''].join('|');
+  const value = [time, shownScore, count, link, cueVisible ? s.linkCue.text : ''].join('|');
   if (lastUI !== value) {
     lastUI = value;
     $('time').textContent = formatClock(time);
@@ -1900,9 +2140,11 @@ function updateUI(s) {
     $('color').textContent = count + '/' + stage.objects.length;
     $('color-fill').style.width = `${Math.round((count / stage.objects.length) * 100)}%`;
     $('link').textContent = link;
-    const noticeEl = $('link-notice');
-    noticeEl.hidden = !noticeVisible;
-    if (noticeVisible) noticeEl.textContent = s.notice.text;
+    // Keep top #link-notice hidden to avoid duplicate banners; show concise #link-cue near judgment sightline!
+    $('link-notice').hidden = true;
+    const cueEl = $('link-cue');
+    cueEl.hidden = !cueVisible;
+    if (cueVisible) cueEl.textContent = s.linkCue.text;
   }
 
   const pulse = Math.pow(1 - Math.min(s.phase, 1 - s.phase) * 2, 2);
@@ -1938,7 +2180,7 @@ function updateActionPrompt(s) {
   dock.classList.toggle('is-fever', isFever);
   feverEl.hidden = !isFever;
 
-  // Honest Restore Progress right above the Waveform (synchronized with internal objHits & requiredHits!)
+  // Honest Restore Progress & Explicit Progression State right above the Waveform
   const activeObj = s.activeTarget;
   nowTargetEl.hidden = !isPlaying || !activeObj;
   if (activeObj && isPlaying) {
@@ -1946,28 +2188,45 @@ function updateActionPrompt(s) {
     const cur = Math.min(req, s.objHits[activeObj.id] ?? 0);
     const rem = Math.max(0, req - cur);
     const isRestored = s.restored.has(activeObj.id);
-    const key = `${activeObj.id}|${cur}|${req}|${isRestored ? 1 : 0}|${s.tutorialStage}|${guideEnabled ? 1 : 0}`;
+    const phase = s.playPhase || 'PLAYING';
+    const key = `${activeObj.id}|${cur}|${req}|${isRestored ? 1 : 0}|${phase}|${s.tutorialStage}|${guideEnabled ? 1 : 0}`;
     if (lastPromptKey !== key) {
       lastPromptKey = key;
       const roleEl = $('now-target-role');
       roleEl.textContent = activeObj.role;
       roleEl.style.setProperty('--role-accent', ROLE_COLORS[activeObj.role] || '#48f3ff');
       $('now-target-name').textContent = activeObj.label;
-      $('now-target-progress').textContent = isRestored ? 'RESTORED ✓' : `RESTORE ${cur}/${req}`;
-      $('now-target-remain').textContent = isRestored ? '演奏中' : `あと${rem} HIT`;
+
+      if (phase === 'MOVING') {
+        $('now-target-progress').textContent = '移動中';
+        $('now-target-remain').textContent = '次の対象へ';
+      } else if (phase === 'LINK_OPENED' || phase === 'FINAL_UNLOCKED') {
+        $('now-target-progress').textContent = phase === 'FINAL_UNLOCKED' ? '最終対象解放' : 'LINK成立';
+        $('now-target-remain').textContent = '準備中';
+      } else if (phase === 'PREPARING') {
+        $('now-target-progress').textContent = `RESTORE ${cur}/${req}`;
+        $('now-target-remain').textContent = '準備中';
+      } else if (isRestored) {
+        $('now-target-progress').textContent = '復活完了 ✓';
+        $('now-target-remain').textContent = '切替中';
+      } else {
+        $('now-target-progress').textContent = `RESTORE ${cur}/${req}`;
+        $('now-target-remain').textContent = `あと${rem} HIT`;
+      }
       for (let i = 0; i < targetDots.length; i++) {
         targetDots[i].hidden = i >= req;
         targetDots[i].classList.toggle('is-lit', i < cur || isRestored);
       }
     }
 
-    // Concise non-blocking Stage 01 interactive tutorial (first ~4-6 notes & 1st restore/link)
-    if (s.stage.number === 1 && guideEnabled && s.time < 22) {
+    // Concise non-blocking Stage 01 interactive tutorial (suppressed while link-cue is visible so no clutter!)
+    const linkCueActive = s.linkCue && s.time < s.linkCue.until;
+    if (s.stage.number === 1 && guideEnabled && s.time < 22 && !linkCueActive) {
       let msg = '';
       if (s.tutorialStage === 0) msg = '右から来るコマンドが左の枠に重なったら押そう！';
       else if (s.tutorialStage === 1 && rem > 0) msg = `ナイス！あと${rem} HITで色彩と音が復活！`;
       else if (s.tutorialStage === 2 && s.opened.size === 0) msg = '✦ 復活成功！次の楽器へ自動ダッシュ！';
-      else if (s.tutorialStage === 3 && s.restored.size < 3) msg = '✦ MUSIC LINK成立！開放された場所を演奏しよう！';
+      else if (s.tutorialStage === 3 && s.restored.size < 3) msg = '✦ 開放された対象を演奏してステージクリア！';
       tutEl.hidden = !msg;
       if (msg) tutEl.textContent = msg;
     } else {
@@ -2055,14 +2314,14 @@ function frame(now) {
       }
 
       if (s.mode === 'play' && s.finaleAt === undefined) {
-        const nowSec = performance.now() / 1000;
         const minX = s.gate?.from ?? 30;
         const maxX = s.gate?.to ?? stage.length - 30;
 
         updateAutoCruiseAndNotes(s, current);
 
         if (s.dash) {
-          const prog = Math.min(1, (nowSec - s.dash.start) / s.dash.dur);
+          // Shared Web Audio timeline (s.time) keeps movement 100% synced across pause/resume!
+          const prog = Math.max(0, Math.min(1, (s.time - s.dash.start) / s.dash.dur));
           const ease = 1 - Math.pow(1 - prog, 3);
           s.x = Math.max(minX, Math.min(maxX, s.dash.fromX + (s.dash.toX - s.dash.fromX) * ease));
           s.move = Math.sign(s.dash.toX - s.dash.fromX);
@@ -2133,5 +2392,7 @@ function frame(now) {
   }
 }
 
+if ($('app-version')) $('app-version').textContent = APP_VERSION;
+if ($('footer-version')) $('footer-version').textContent = APP_VERSION;
 fit();
 requestAnimationFrame(frame);

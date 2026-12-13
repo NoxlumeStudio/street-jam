@@ -177,15 +177,44 @@ export class Music {
     comp.ratio.value = 4.5;
     comp.attack.value = 0.004;
     comp.release.value = 0.14;
+    this.comp = comp;
+
+    this.sfxBus = ctx.createGain();
+    this.sfxBus.gain.value = 0.78;
+    this.sfxBus.connect(comp);
+    comp.connect(this.bus);
+    this.bus.connect(ctx.destination);
+
+    // Precompute room reverb impulse once for instant clean subgraph rebuilds
+    const len = Math.floor(ctx.sampleRate * 0.75);
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const data = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const decay = Math.pow(1 - i / len, 2.7);
+        data[i] = (Math.random() * 2 - 1) * decay * 0.45;
+      }
+    }
+    this._reverbIR = ir;
+
+    // White noise buffer (0.5s)
+    this.noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
+    const data = this.noise.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+
+    this._buildMusicSubgraph();
+  }
+
+  _buildMusicSubgraph() {
+    const ctx = this.ctx;
+    if (!ctx || !this.comp) return;
+    this._teardownMusicSubgraph();
 
     this.musicBus = ctx.createGain();
     this.musicBus.gain.value = 0.86;
 
     this.duckBus = ctx.createGain();
     this.duckBus.gain.value = 1.0;
-
-    this.sfxBus = ctx.createGain();
-    this.sfxBus.gain.value = 0.78;
 
     // Rhythmic stereo-feel delay
     this.delayIn = ctx.createGain();
@@ -203,38 +232,38 @@ export class Music {
     delayFeedback.connect(delay);
     delayFilter.connect(this.duckBus);
     this.delayNode = delay;
+    this._delayFeedback = delayFeedback;
 
     // Synthetic bright room reverb impulse
     this.reverbIn = ctx.createGain();
     this.reverbIn.gain.value = 0.22;
     const convolver = ctx.createConvolver();
-    const len = Math.floor(ctx.sampleRate * 0.75);
-    const ir = ctx.createBuffer(2, len, ctx.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const data = ir.getChannelData(ch);
-      for (let i = 0; i < len; i++) {
-        const decay = Math.pow(1 - i / len, 2.7);
-        data[i] = (Math.random() * 2 - 1) * decay * 0.45;
-      }
-    }
-    convolver.buffer = ir;
+    if (this._reverbIR) convolver.buffer = this._reverbIR;
     const revFilter = ctx.createBiquadFilter();
     revFilter.type = 'highpass';
     revFilter.frequency.value = 260;
     this.reverbIn.connect(convolver);
     convolver.connect(revFilter);
     revFilter.connect(this.musicBus);
+    this._reverbFilter = revFilter;
 
     this.duckBus.connect(this.musicBus);
-    this.musicBus.connect(comp);
-    this.sfxBus.connect(comp);
-    comp.connect(this.bus);
-    this.bus.connect(ctx.destination);
+    this.musicBus.connect(this.comp);
+  }
 
-    // White noise buffer (0.5s)
-    this.noise = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.5), ctx.sampleRate);
-    const data = this.noise.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  _teardownMusicSubgraph() {
+    const nodes = [this.musicBus, this.duckBus, this.delayIn, this.delayNode, this._delayFeedback, this.reverbIn, this._reverbFilter];
+    for (const node of nodes) {
+      if (!node) continue;
+      try { node.disconnect(); } catch {}
+    }
+    this.musicBus = null;
+    this.duckBus = null;
+    this.delayIn = null;
+    this.delayNode = null;
+    this._delayFeedback = null;
+    this.reverbIn = null;
+    this._reverbFilter = null;
   }
 
   async start(muted) {
@@ -248,8 +277,8 @@ export class Music {
     if (!this.bus) {
       this._buildGraph(muted);
     } else {
+      this._buildMusicSubgraph();
       this.bus.gain.setTargetAtTime(muted ? 0 : 0.82, ctx.currentTime, 0.015);
-      this.musicBus.gain.setTargetAtTime(0.86, ctx.currentTime, 0.02);
     }
     this._resetLevels();
   }
@@ -259,9 +288,11 @@ export class Music {
     if (this.musicBus && this.ctx) {
       try {
         this.musicBus.gain.cancelScheduledValues(this.ctx.currentTime);
-        this.musicBus.gain.setTargetAtTime(0.0001, this.ctx.currentTime, 0.04);
+        this.musicBus.gain.setValueAtTime(0, this.ctx.currentTime);
       } catch {}
     }
+    // Detach delay/reverb/music bus immediately so no scheduled notes or feedback tails bleed into retry/next stage
+    this._teardownMusicSubgraph();
   }
 
   stop() {
@@ -606,26 +637,53 @@ export class Music {
 
   // --- Sequencer step ---
 
-  schedule(i, t, parts, config, liveLinks, routeStyle = '') {
-    if (!this.bus || !this.ctx) return;
+  schedule(i, t, parts, config, liveLinks, routeStyle = '', stageCtx = null) {
+    if (!this.bus || !this.musicBus || !this.duckBus || !this.ctx) return;
 
     const bar = config.beatsPerBar * 4;
     const b = i % bar;
     const barIndex = Math.floor(i / bar) % config.loopBars;
     const [offset, chord] = config.chords[barIndex];
-    const sectionIndex = config.sections
+    const stageNum = stageCtx?.stageNumber || 0;
+    const openedCount = stageCtx?.openedCount ?? liveLinks ?? 0;
+
+    // Stage 12 ties each area gate to its district's musical style, then cycles a 4-district medley in the final venue!
+    let sectionIndex = config.sections
       ? Math.floor((barIndex * config.sections.length) / config.loopBars)
       : 0;
+    if (stageNum === 12 && config.sections) {
+      sectionIndex = openedCount >= 3
+        ? Math.floor(barIndex / 2) % config.sections.length
+        : Math.min(config.sections.length - 1, openedCount);
+    }
     const section = config.sections?.[sectionIndex];
     const baseProfile = this._profileFor(config, sectionIndex);
-    // Subtle route-flavored arrangement coloration (Club/Boss = punchier/brighter off-beat drive, Pop = sparkly melody, Mellow = warmer lush groove)
-    const p = routeStyle === 'club'
+    // Subtle route-flavored arrangement coloration + long-stage escalation (STAGE 06 chorus / STAGE 11 district build / STAGE 12 finale)
+    let p = routeStyle === 'club'
       ? { ...baseProfile, kickGain: baseProfile.kickGain * 1.1, bassFilter: baseProfile.bassFilter * 1.22, duck: Math.min(0.54, baseProfile.duck + 0.08) }
       : routeStyle === 'boss'
         ? { ...baseProfile, synthType: 'square', bassFilter: baseProfile.bassFilter * 1.35, leadBright: baseProfile.leadBright * 1.15 }
         : routeStyle === 'mellow'
           ? { ...baseProfile, synthFilter: baseProfile.synthFilter * 0.82, reverbSend: Math.min(0.38, baseProfile.reverbSend + 0.08) }
-          : baseProfile;
+          : { ...baseProfile };
+
+    if (stageNum === 11) {
+      // Progressive techno filter & intensity build-up across West -> Signal Tower -> East District Link
+      const intensity = Math.min(1, openedCount * 0.4 + (Object.keys(parts).length * 0.1));
+      p.synthFilter = Math.round(p.synthFilter * (0.82 + intensity * 0.55));
+      p.bassFilter = Math.round(p.bassFilter * (0.88 + intensity * 0.35));
+      p.leadBright = Math.round(p.leadBright * (0.9 + intensity * 0.32));
+    } else if (stageNum === 6 && openedCount >= 2) {
+      // Stage 06 chorus glow: open up synth & reverb when the Dance Plaza chorus unlocks
+      p.synthFilter = Math.round(p.synthFilter * 1.25);
+      p.reverbSend = Math.min(0.36, p.reverbSend + 0.08);
+    } else if (stageNum === 12 && openedCount >= 3) {
+      // Stage 12 Final Festival medley climax
+      p.kickGain = Math.min(0.6, p.kickGain * 1.08);
+      p.leadBright = Math.round(p.leadBright * 1.2);
+      p.delaySend = Math.min(0.34, p.delaySend + 0.06);
+    }
+
     const root = config.tonic + offset;
     this.currentRoot = root;
     this.currentChord = chord;
@@ -743,9 +801,18 @@ export class Music {
       this.roleLevels.AUX = 1;
     }
 
-    // Live Music Link harmonic shimmer
+    // Live Music Link harmonic shimmer & long-stage climax accents
     if (liveLinks > 0 && b % 8 === 4) {
       this._auxSparkle(t, root + 24 + (liveLinks > 1 ? 12 : 7), 0);
+    }
+    if (stageNum === 6 && openedCount >= 2 && (b === 12 || b === 14)) {
+      this._auxSparkle(t, root + 24 + (b === 14 ? 12 : chord[2]), 1);
+    }
+    if (stageNum === 11 && openedCount >= 2 && (b === 6 || b === 14)) {
+      this._hat(t, p, true, 0.065);
+    }
+    if (stageNum === 12 && openedCount >= 3 && (b === 0 || b === 8)) {
+      this._auxSparkle(t, root + 24 + chord[(sectionIndex + (b === 8 ? 2 : 0)) % chord.length] + 12, 1);
     }
   }
 

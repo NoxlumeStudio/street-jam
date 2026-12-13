@@ -195,14 +195,14 @@ export function cameraMetrics(mode, stageLength) {
 }
 
 // Continuous 2.5D visual ground Y projection (logical laneY = [411, 519, 349] untouched!)
-// Maps: indoor 349 -> 346 (screen 427), sidewalk 411 -> 394 (screen 486), road 519 -> 450 (screen 556, cleanly above y=612 waveform!)
+// Maps: indoor 349 -> 346 (screen 427), sidewalk 411 -> 388 (screen 479), road 519 -> 428 (screen 528, cleanly above y=546 waveform rail!)
 export function visualGroundY(worldY) {
   const yIn = laneY[2];   // 349
   const yMid = laneY[0];  // 411
   const yRoad = laneY[1]; // 519
   const vIn = 346;
-  const vMid = 394;
-  const vRoad = 450;
+  const vMid = 388;
+  const vRoad = 428;
   if (worldY <= yMid) {
     const t = (worldY - yIn) / (yMid - yIn);
     return vIn + (vMid - vIn) * t;
@@ -246,12 +246,12 @@ const propSizes = {
 };
 
 function propAnchorOffset(o, w, h) {
-  if (o.role === 'PERC') return { ox: -w / 2, oy: -h * 0.54, grounded: true, wall: false };
+  if (o.role === 'PERC') return { ox: -w / 2, oy: -h * 0.65, grounded: true, wall: false };
   if (o.role === 'VOICE') return { ox: -w / 2, oy: -h, grounded: true, wall: false };
   if (o.lane === 2) return { ox: -w / 2, oy: -h - 4, grounded: false, wall: true };
   if (o.role === 'BASS' && o.lane === 0) return { ox: -w / 2, oy: -h - 32, grounded: false, wall: true };
   if (o.role === 'DRUM' && o.lane === 0) return { ox: -w / 2, oy: -h - 8, grounded: true, wall: true };
-  if (o.lane === 1) return { ox: -w / 2, oy: -h + 4, grounded: true, wall: false };
+  if (o.lane === 1) return { ox: -w / 2, oy: -h, grounded: true, wall: false };
   return { ox: -w / 2, oy: -h - 6, grounded: true, wall: false };
 }
 
@@ -1123,31 +1123,31 @@ function drawJudgment(g, sx, sy, feedback, streak, time) {
   const remain = feedback.until - time;
   const dur = 0.48;
   const elapsed = Math.max(0, dur - remain);
-  const pop = elapsed < 0.09 ? 0.7 + (elapsed / 0.09) * 0.45 : 1.15 - Math.min(0.15, (elapsed - 0.09) * 0.8);
+  const pop = elapsed < 0.08 ? 0.78 + (elapsed / 0.08) * 0.32 : 1.1 - Math.min(0.1, (elapsed - 0.08) * 0.7);
   const alpha = Math.min(1, remain / 0.14);
-  const floatY = -elapsed * 26;
+  const floatY = -elapsed * 10;
 
   g.save();
   g.translate(sx, sy + floatY);
   g.scale(pop, pop);
-  g.rotate(feedback.text === 'MISS' ? 0.04 : -0.07);
+  g.rotate(feedback.text === 'MISS' ? 0.03 : -0.05);
   g.globalAlpha = alpha;
 
   const isPerfect = feedback.text === 'PERFECT';
   const isGood = feedback.text === 'GOOD';
   const text = feedback.text === 'MISS' ? 'MISS' : feedback.text + '!';
 
-  g.font = '900 38px "Archivo Black", Impact, system-ui, sans-serif';
+  g.font = '900 30px "Archivo Black", Impact, system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.lineJoin = 'round';
 
   // Drop shadow & thick anime comic stroke
   g.strokeStyle = '#160d24';
-  g.lineWidth = 9;
-  g.strokeText(text, 2, 3);
+  g.lineWidth = 7.5;
+  g.strokeText(text, 2, 2);
 
-  const grad = g.createLinearGradient(0, -18, 0, 18);
+  const grad = g.createLinearGradient(0, -15, 0, 15);
   if (isPerfect) {
     grad.addColorStop(0, '#fffb8f');
     grad.addColorStop(0.55, '#ff73c8');
@@ -1165,15 +1165,15 @@ function drawJudgment(g, sx, sy, feedback, streak, time) {
   // Timing bias tag (EARLY / LATE) shown strictly from real player input timestamps (never on unhit misses!)
   if (feedback.timing) {
     const isEarly = feedback.timing === 'EARLY';
-    const tagY = -30;
+    const tagY = -24;
     const tagText = feedback.timing;
-    g.font = '900 13px "Archivo Black", system-ui, sans-serif';
-    const tw = g.measureText(tagText).width + 16;
-    roundRectPath(g, -tw / 2, tagY - 10, tw, 20, 5);
+    g.font = '900 12px "Archivo Black", system-ui, sans-serif';
+    const tw = g.measureText(tagText).width + 14;
+    roundRectPath(g, -tw / 2, tagY - 9, tw, 18, 5);
     g.fillStyle = '#140c24ee';
     g.fill();
     g.strokeStyle = isEarly ? '#48f3ff' : '#ff9248';
-    g.lineWidth = 2;
+    g.lineWidth = 1.8;
     g.stroke();
     g.fillStyle = isEarly ? '#7ef8ff' : '#ffb86c';
     g.fillText(tagText, 0, tagY + 1);
@@ -1181,20 +1181,20 @@ function drawJudgment(g, sx, sy, feedback, streak, time) {
 
   // Combo badge or sub-detail right underneath
   if (feedback.detail) {
-    g.font = '900 15px "M PLUS Rounded 1c", system-ui, sans-serif';
+    g.font = '900 14px "M PLUS Rounded 1c", system-ui, sans-serif';
     g.strokeStyle = '#160d24';
-    g.lineWidth = 5;
-    g.strokeText(feedback.detail, 0, 29);
+    g.lineWidth = 4.5;
+    g.strokeText(feedback.detail, 0, 24);
     g.fillStyle = '#fff570';
-    g.fillText(feedback.detail, 0, 29);
+    g.fillText(feedback.detail, 0, 24);
   } else if (streak >= 2 && (isPerfect || isGood)) {
-    g.font = '900 18px "Archivo Black", Impact, system-ui, sans-serif';
+    g.font = '900 16px "Archivo Black", Impact, system-ui, sans-serif';
     const comboText = `COMBO ×${streak}`;
     g.strokeStyle = '#160d24';
-    g.lineWidth = 6;
-    g.strokeText(comboText, 0, 29);
+    g.lineWidth = 5;
+    g.strokeText(comboText, 0, 24);
     g.fillStyle = streak >= 5 ? '#fff570' : '#7ef8ff';
-    g.fillText(comboText, 0, 29);
+    g.fillText(comboText, 0, 24);
   }
   g.restore();
 }
@@ -1397,25 +1397,28 @@ export function render(g, state) {
     const isFever = (state.streak ?? 0) >= 5;
     const stride = isMoving ? Math.abs(Math.sin(time * 16)) : 0;
     const hitPop = Math.max(0, state.hitAnim ?? 0);
+    const isPerfectHit = state.hitResult !== 'GOOD';
     const restorePop = Math.max(0, state.restoreAnim ?? 0);
     const turnPop = Math.max(0, state.turnAnim ?? 0);
     const laneHop = Math.max(0, state.laneHop ?? 0);
     const clearBounce = isFinaleClear ? Math.abs(Math.sin(phase * Math.PI)) * 18 : 0;
     const grooveBounce = pulse * (isFever ? 7.5 : state.boost > 0 ? 6 : isMoving ? 3 : 3.2);
-    const hopY = (Math.sin(laneHop * Math.PI) * 26 + (isDashing ? 10 : stride * 7) + grooveBounce + hitPop * 10 + restorePop * 16 + clearBounce) * pDepth;
+    const hitLift = hitPop * (isPerfectHit ? 13 : 7);
+    const hopY = (Math.sin(laneHop * Math.PI) * 26 + (isDashing ? 10 : stride * 7) + grooveBounce + hitLift + restorePop * 18 + clearBounce) * pDepth;
     const lean = isDashing
-      ? facing * 0.15
+      ? facing * 0.14
       : isMoving
         ? move * 0.08
         : isFinaleClear
           ? Math.sin(phase * Math.PI * 2) * 0.07
-          : hitPop > 0.15
-            ? -facing * hitPop * 0.06
+          : hitPop > 0.12
+            ? -facing * hitPop * (isPerfectHit ? 0.065 : 0.035)
             : Math.sin(phase * Math.PI * 2) * (isFever ? 0.032 : 0.018);
-    // Natural squash-stretch without distorting artwork proportions
-    const turnSquash = 1 - Math.sin(turnPop * Math.PI) * 0.22;
-    const sx = (facing < 0 ? -1 : 1) * pDepth * turnSquash * (1 + hitPop * 0.065 + restorePop * 0.08 + (isDashing ? 0.05 : -stride * 0.025));
-    const sy = pDepth * (1 + hitPop * 0.07 + restorePop * 0.09 + (isDashing ? -0.03 : stride * 0.035));
+    // Natural, crisp pose bounce synced to judgment without distorting artwork proportions
+    const turnSquash = 1 - Math.sin(turnPop * Math.PI) * 0.18;
+    const hitScale = hitPop * (isPerfectHit ? 0.055 : 0.03);
+    const sx = (facing < 0 ? -1 : 1) * pDepth * turnSquash * (1 + hitScale + restorePop * 0.065 + (isDashing ? 0.04 : -stride * 0.02));
+    const sy = pDepth * (1 + hitScale + restorePop * 0.075 + (isDashing ? -0.025 : stride * 0.03));
 
     // Optional P3 animation pose swap hook (uses official HD player.webp by default)
     const poseKey = isFinaleClear ? 'clear' : isDashing ? 'run' : hitPop > 0.25 ? 'hit' : null;
@@ -1666,9 +1669,13 @@ export function render(g, state) {
     drawOffscreenPointer(g, state.goalsGuide?.target, cam, viewW, pulse);
   }
 
-  // Big Taiko comic judgment callout floating crisply right above the Judgment Circle!
+  // Crisp Taiko judgment callout anchored tightly to the Judgment Zone — dynamically avoids heroine boots!
   if (!isShowcase && feedback && time < feedback.until) {
     const tm = getTaikoMetrics(!!state.isPortrait);
-    drawJudgment(g, feedback.x ?? tm.hitX, tm.waveY - 76, feedback, state.streak, time);
+    const baseSx = feedback.x ?? tm.hitX;
+    const heroScreenX = (x - cam) * zoom;
+    const avoidBoots = !state.isPortrait && Math.abs(heroScreenX - baseSx) < 92;
+    const judgeX = avoidBoots ? baseSx + 104 : baseSx;
+    drawJudgment(g, judgeX, tm.waveY - 50, feedback, state.streak, time);
   }
 }

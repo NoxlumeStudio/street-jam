@@ -60,7 +60,7 @@ export const stages = [
          parts:['SYNTH','PERC','VOICE'],rhythmStyle:'跳ねる裏拍アクセント＋ダンスビート',
          unlockLabel:'原宿 CLUB 開放',goalIndex:1,
          sequence:['machine','cover','walker'],
-         flowSteps:[{label:'自販機',obj:'machine'},{label:'マンホール',obj:'cover'},{label:'原宿 CLUB開放',link:'club'},{label:'通行人ボーカル',obj:'walker'}]
+         flowSteps:[{label:'自動販売機',obj:'machine'},{label:'マンホール',obj:'cover'},{label:'原宿 CLUB開放',link:'club'},{label:'クラブの通行人',obj:'walker'}]
        }
      ]
    }),
@@ -79,19 +79,19 @@ export const stages = [
      routeChoices:[
        {
          id:'decora',name:'デコラ市場ルート',accent:'#ff75af',musicStyle:'pop',
-         place:'歩道屋台・デコラ市場',targetsLabel:'シャッター・アクセ・ビーズ・コーラス',
-         parts:['DRUM','SYNTH','PERC','HARM'],rhythmStyle:'軽快な2連ビートとにぎやかな重なり',
-         unlockLabel:'デコラ市場 開放（合計4復活）',goalIndex:0,
+         place:'歩道屋台・デコラ市場',targetsLabel:'バッジ店のシャッター・アクセサリースタンド・デコラ市場のコーラス・ビーズドラム',
+         parts:['DRUM','SYNTH','HARM','PERC'],rhythmStyle:'軽快な2連ビートとにぎやかな重なり',
+         unlockLabel:'デコラ市場 開放（合計4対象復活）',goalIndex:0,
          sequence:['a','b','g','c'],
-         flowSteps:[{label:'シャッター',obj:'a'},{label:'アクセ',obj:'b'},{label:'デコラ市場開放',link:'decora'},{label:'合計4復活',minRestored:4}]
+         flowSteps:[{label:'バッジ店のシャッター',obj:'a'},{label:'アクセサリースタンド',obj:'b'},{label:'デコラ市場開放',link:'decora'},{label:'合計4対象復活',minRestored:4}]
        },
        {
          id:'night',name:'ナイト市場ルート',accent:'#c27dff',musicStyle:'club',
-         place:'車道屋台・ナイト市場',targetsLabel:'スピーカー・オルゴール・呼び声・ライト',
-         parts:['BASS','MELODY','VOICE','AUX'],rhythmStyle:'グルーヴ重視の夜ポップ＆キラキラ連打',
-         unlockLabel:'ナイト市場 開放（合計4復活）',goalIndex:1,
+         place:'車道屋台・ナイト市場',targetsLabel:'リボン屋台のスピーカー・雑貨店のオルゴール・ナイト市場のライト・露店の呼び声',
+         parts:['BASS','MELODY','AUX','VOICE'],rhythmStyle:'グルーヴ重視の夜ポップ＆キラキラ連打',
+         unlockLabel:'ナイト市場 開放（合計4対象復活）',goalIndex:1,
          sequence:['d','e','h','f'],
-         flowSteps:[{label:'スピーカー',obj:'d'},{label:'オルゴール',obj:'e'},{label:'ナイト市場開放',link:'night'},{label:'合計4復活',minRestored:4}]
+         flowSteps:[{label:'リボン屋台のスピーカー',obj:'d'},{label:'雑貨店のオルゴール',obj:'e'},{label:'ナイト市場開放',link:'night'},{label:'合計4対象復活',minRestored:4}]
        }
      ]
    }),
@@ -109,19 +109,19 @@ export const stages = [
      routeChoices:[
        {
          id:'sugar',name:'シュガー台ルート',accent:'#ff66c4',musicStyle:'pop',
-         place:'歩道・シュガー演奏台',targetsLabel:'キャンディシンセ・グミベース・シュガー鍵盤',
+         place:'歩道・シュガー演奏台',targetsLabel:'キャンディシンセ・グミベース・シュガー台の鍵盤',
          parts:['SYNTH','BASS A','MELODY'],rhythmStyle:'速BPMに休符を挟む弾けるポップ連打',
          unlockLabel:'シュガー台 開放＆台上演奏',goalIndex:0,
          sequence:['a','b','d'],
-         flowSteps:[{label:'シンセ',obj:'a'},{label:'グミベース',obj:'b'},{label:'シュガー台開放',link:'sugar'},{label:'シュガー鍵盤',obj:'d'}]
+         flowSteps:[{label:'キャンディシンセ',obj:'a'},{label:'グミベース',obj:'b'},{label:'シュガー台開放',link:'sugar'},{label:'シュガー台の鍵盤',obj:'d'}]
        },
        {
          id:'soda',name:'ソーダ台ルート',accent:'#48f3ff',musicStyle:'club',
-         place:'車道・ソーダ演奏台',targetsLabel:'キャンディシンセ・ソーダベース・ソーダコーラス',
+         place:'車道・ソーダ演奏台',targetsLabel:'キャンディシンセ・ソーダベース・ソーダ台のコーラス',
          parts:['SYNTH','BASS B','HARM'],rhythmStyle:'爽快シンコペベース＋広がりのコーラス',
          unlockLabel:'ソーダ台 開放＆台上演奏',goalIndex:1,
          sequence:['a','c','e'],
-         flowSteps:[{label:'シンセ',obj:'a'},{label:'ソーダベース',obj:'c'},{label:'ソーダ台開放',link:'soda'},{label:'ソーダコーラス',obj:'e'}]
+         flowSteps:[{label:'キャンディシンセ',obj:'a'},{label:'ソーダベース',obj:'c'},{label:'ソーダ台開放',link:'soda'},{label:'ソーダ台のコーラス',obj:'e'}]
        }
      ]
    }),
@@ -205,7 +205,7 @@ export const stages = [
      length:1710,
      chart:{style:'futurefunk',hitReq:4,phraseLen:5,perfectWin:0.125,goodWin:0.23,density:1.25},
      linearSequence:['a','b','c','d','f','e'],
-     flowSteps:[{label:'3パート重ね',link:'sound'},{label:'広場スピーカー',obj:'d'},{label:'ダンス広場',link:'dance'},{label:'住民コーラス',obj:'e'}]
+     flowSteps:[{label:'屋外音響開放',link:'sound'},{label:'広場のスピーカー',obj:'d'},{label:'ダンス広場開放',link:'dance'},{label:'住民コーラス',obj:'e'}]
    }),
  stage('GRAFFITI ALLEY',110,'壁画の回廊か、高架下の抜け道を開いて奥の演奏空間へ。',
    '壁画回廊か高架下を開通し、その先の演奏対象を復活',
@@ -297,7 +297,7 @@ export const stages = [
      flowSteps:[{label:'ピンク区画',link:'pink'},{label:'ピンクPA',obj:'e'},{label:'シアン区画',link:'cyan'},{label:'シアンPA',obj:'f'},{label:'屋上',obj:'g'}]
    }),
  stage('CYBER POP CITY',145,'西の電源パートを維持したまま、広告網と東のアンプを接続。',
-   '西・東の地区をリンクし、東地区のハーモニーを復活',
+   '西地区・地区間リンクを開放し、西地区の信号塔と東地区の中継塔を復活',
    soundtrack('テクノ',140,'D minor',50,dm,[0,4,8,12],[2,6,9,10,14],[0,4,6,8,10,12,14],[0,3,6,9,12,15],'sawtooth'),
    makeObjects([
     ['a','DRUM',175,0,'西地区の電源'],['b','SYNTH',385,1,'デジタル広告',undefined,0,'display'],['c','MELODY',620,2,'西地区の信号塔','west'],
@@ -308,7 +308,7 @@ export const stages = [
      length:1810,speed:318,
      chart:{style:'techno',hitReq:4,phraseLen:5,perfectWin:0.118,goodWin:0.22,density:1.4},
      linearSequence:['a','b','c','e','f'],
-     flowSteps:[{label:'西電源+広告',link:'west'},{label:'西信号塔',obj:'c'},{label:'東アンプ',obj:'e'},{label:'地区間リンク',link:'east'},{label:'東中継塔',obj:'f'}]
+     flowSteps:[{label:'西地区開放',link:'west'},{label:'西地区の信号塔',obj:'c'},{label:'東地区のアンプ',obj:'e'},{label:'地区間リンク開放',link:'east'},{label:'東地区の中継塔',obj:'f'}]
    }),
  stage('FINAL FESTIVAL',165,'原宿・レトロ・地下・ネオンからリレー。低音を切り替えて会場をつなぐ。',
    '原宿ゲート・地下ゲート・最終会場を開放し、フェスのボーカルを復活',
@@ -331,7 +331,7 @@ export const stages = [
      ranks:[3600,2900,2000,900],
      chart:{style:'festival',hitReq:4,phraseLen:5,perfectWin:0.118,goodWin:0.22,density:1.45},
      linearSequence:['a','b','c','d','e','f','g','h'],
-     flowSteps:[{label:'原宿ゲート',link:'fashion'},{label:'レトロ筐体',obj:'c'},{label:'地下ゲート',link:'street'},{label:'最終会場',link:'final'},{label:'フェスボーカル',obj:'h'}]
+     flowSteps:[{label:'原宿ゲート開放',link:'fashion'},{label:'レトロ筐体',obj:'c'},{label:'地下ゲート開放',link:'street'},{label:'最終会場開放',link:'final'},{label:'フェスのボーカル',obj:'h'}]
    })
 ].map((s,i)=>({...s,number:i+1,area:Math.floor(i/3),byId:Object.fromEntries(s.objects.map(o=>[o.id,o])),
   beat:60/s.music.bpm,step:15/s.music.bpm}));

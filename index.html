@@ -56,7 +56,7 @@
           <div id="link-notice" hidden aria-live="polite"></div>
         </div>
 
-        <!-- Unified Sightline Target Progress, Live Tutorial Cue & Fever Status right above the Waveform -->
+        <!-- Unified Sightline Target Progress, Link Cue, Live Tutorial Cue & Fever Status right above the Waveform -->
         <div class="waveform-status-row">
           <div id="now-target" hidden aria-live="polite">
             <span class="nt-role" id="now-target-role">DRUM</span>
@@ -65,6 +65,7 @@
             <span class="nt-remain" id="now-target-remain">あと3 HIT</span>
             <span class="nt-dots" id="now-target-dots"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
+          <div id="link-cue" hidden aria-live="polite"></div>
           <div id="tutorial-cue" hidden aria-live="polite"></div>
           <div id="fever-badge" hidden aria-live="polite">✦ FEVER ×1.5 ✦</div>
         </div>
@@ -121,8 +122,8 @@
           <p class="route-sub">選んだルートで演奏する楽器・リズム・楽曲アレンジが変わります</p>
           <div id="route-cards" class="route-cards" role="radiogroup" aria-label="ルート一覧"></div>
           <div class="route-actions">
-            <span class="route-key-hint">← → で選択 ／ SPACE・Enter・タップで開始</span>
-            <button type="button" id="route-confirm" class="primary">このルートで演奏 <span>✦</span></button>
+            <span class="route-key-hint">カードで選択（← →） ／ スタートボタン・SPACE・Enterで開始</span>
+            <button type="button" id="route-confirm" class="primary">このルートでスタート <span>✦</span></button>
           </div>
         </div>
       </section>
@@ -174,6 +175,7 @@
           </div>
           <div class="select-footer">
             <button type="button" class="secondary" id="back-title">◀ タイトル</button>
+            <span id="app-version" class="version-tag">Ver.3.1</span>
           </div>
         </div>
       </section>
@@ -206,6 +208,7 @@
             </div>
           </div>
           <div id="breakdown" class="result-breakdown"></div>
+          <div id="result-failure" class="result-failure" hidden></div>
           <div id="result-next-rank" class="result-next-rank"></div>
           <div id="result-goal"></div>
           <div class="result-actions">
@@ -229,7 +232,7 @@
       </section>
 
       <footer id="bottom-bar">
-        <span class="footer-brand">STREET JAM</span>
+        <span class="footer-brand">STREET JAM <small id="footer-version" class="footer-ver">Ver.3.1</small></span>
         <span id="footer-help">← ↓ ↑ → ＆ SPACE でリズム演奏　／　移動は自動ダッシュ</span>
       </footer>
     </div>
