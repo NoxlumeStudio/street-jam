@@ -591,7 +591,8 @@ export const HIT_X = 216;
 export const ORB_LANE_X = [260, 430, 600, 770, 940];
 export const ORB_LANE_COLORS = ['#ff4fa8', '#48f3ff', '#dcff54', '#c27dff', '#ff9248'];
 export const ORB_LANE_GLYPHS = ['←', '↓', 'SPACE', '↑', '→'];
-export const NOTE_LEAD_BEATS = 3.6; // ~1.8s smooth Taiko-style right-to-left horizontal scroll
+export const NOTE_LEAD_BEATS = 3.6;
+export const NOTE_LEAD_SEC = 1.85; // Constant-time approach (1.85s) independent of BPM for crisp readability across 96-148 BPM
 
 export function getTaikoMetrics(isPortrait = false) {
   return isPortrait
@@ -603,10 +604,12 @@ function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
   const isPlay = state.mode === 'play' || state.mode === 'finale';
   const { hitX, spawnX, waveY: y } = getTaikoMetrics(!!state.isPortrait);
   const time = state.time;
-  const isFever = (state.streak ?? 0) >= 5;
+  const visualTime = time + (state.visualOffsetSec || 0);
+  const isFinalJam = state.songPhaseKind === 'FINAL_JAM';
+  const isFever = (state.streak ?? 0) >= 5 || isFinalJam;
   const amp = (5 + pulse * 14 + energy * 9 + (isFever ? 6 : 0)) * (isPlay ? 0.65 + sat * 0.35 : 0.7);
-  const beat = state.stage.beat;
-  const leadSec = NOTE_LEAD_BEATS * beat;
+  const beat = state.songBeatSec || state.stage.beat;
+  const leadSec = NOTE_LEAD_SEC;
   const travelW = spawnX - hitX;
 
   g.save();
@@ -621,8 +624,8 @@ function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
   g.fillRect(0, y - laneHalfH - 18, W, H - (y - laneHalfH - 18));
 
   // Subtle Taiko-style top & bottom neon rail borders framing the 1 horizontal track
-  g.strokeStyle = isFever ? 'rgba(255, 233, 92, 0.55)' : 'rgba(72, 243, 255, 0.32)';
-  g.lineWidth = 1.5;
+  g.strokeStyle = isFinalJam ? 'rgba(255, 224, 96, 0.78)' : isFever ? 'rgba(255, 233, 92, 0.55)' : 'rgba(72, 243, 255, 0.32)';
+  g.lineWidth = isFinalJam ? 2.4 : 1.5;
   g.beginPath();
   g.moveTo(0, y - 38);
   g.lineTo(W, y - 38);
@@ -630,20 +633,22 @@ function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
   g.lineTo(W, y + 38);
   g.stroke();
 
-  // Scrolling vertical beat measure ticks along the single track (instant Taiko rhythm readability!)
+  // Scrolling vertical measure barlines & beat ticks synced to visualTime
   if (state.mode === 'play' && state.finaleAt === undefined) {
-    const startBeat = Math.floor(time / beat);
-    const endBeat = Math.ceil((time + leadSec) / beat);
+    const startBeat = Math.max(0, Math.floor(visualTime / beat));
+    const endBeat = Math.ceil((visualTime + leadSec) / beat);
     for (let b = startBeat; b <= endBeat; b++) {
-      const dt = b * beat - time;
+      const dt = b * beat - visualTime;
       const bx = hitX + (dt / leadSec) * travelW;
       if (bx < hitX - 40 || bx > spawnX + 20) continue;
       const isBar = b % 4 === 0;
-      g.strokeStyle = isBar ? 'rgba(255, 255, 255, 0.34)' : 'rgba(255, 255, 255, 0.14)';
-      g.lineWidth = isBar ? 2 : 1;
+      g.strokeStyle = isBar
+        ? (isFinalJam ? 'rgba(255, 240, 128, 0.55)' : 'rgba(255, 255, 255, 0.44)')
+        : 'rgba(255, 255, 255, 0.14)';
+      g.lineWidth = isBar ? 2.4 : 1;
       g.beginPath();
-      g.moveTo(bx, y - (isBar ? 34 : 24));
-      g.lineTo(bx, y + (isBar ? 34 : 24));
+      g.moveTo(bx, y - (isBar ? 36 : 22));
+      g.lineTo(bx, y + (isBar ? 36 : 22));
       g.stroke();
     }
   }
@@ -685,11 +690,11 @@ function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
 
   // Check if any note is currently inside the sweet spot at the Judgment Circle
   let sweetNote = null;
-  const sweetWin = state.stage.chart?.perfectWin ?? Math.max(0.12, beat * 0.26);
+  const sweetWin = state.stage.chart?.perfectWin ?? Math.max(0.11, beat * 0.24);
   if (state.mode === 'play' && state.finaleAt === undefined && state.notes?.length) {
     for (const n of state.notes) {
       if (n.hit || n.missed) continue;
-      if (Math.abs(n.time - time) <= sweetWin) {
+      if (Math.abs(n.time - visualTime) <= sweetWin) {
         sweetNote = n;
         break;
       }
@@ -742,14 +747,13 @@ function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
     g.restore();
   }
 
-  // --- Flowing Command Orbs (Right -> Left along the single Taiko Waveform!) ---
+  // --- Flowing Command Orbs (Right -> Left along the single Taiko Waveform, synced to visualTime!) ---
   if (state.mode === 'play' && state.finaleAt === undefined && state.notes?.length) {
-    // Draw farthest-right notes first so the soonest-to-hit note is always crisply on top
     const visible = [];
     for (const n of state.notes) {
       if (n.hit || n.missed) continue;
-      const dt = n.time - time;
-      if (dt > leadSec + 0.15 || dt < -0.28) continue;
+      const dt = n.time - visualTime;
+      if (dt > leadSec + 0.16 || dt < -0.26) continue;
       visible.push({ n, dt });
     }
     visible.sort((a, b) => b.dt - a.dt);
@@ -760,8 +764,8 @@ function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
       const isSpace = n.lane === 2;
       const isSweet = Math.abs(dt) <= sweetWin;
       const baseR = isSpace ? 32 : 26;
-      const r = baseR + (isSweet ? 4 : 0) + (n.phraseLast ? pulse * 2.5 : 0);
-      const fadeIn = Math.min(1, Math.max(0, (leadSec + 0.15 - dt) * 3));
+      const r = baseR + (isSweet ? 4 : 0) + (n.isStrong ? pulse * 2.5 : 0);
+      const fadeIn = Math.min(1, Math.max(0, (leadSec + 0.16 - dt) * 3));
       const fadeOut = dt < -0.06 ? Math.max(0, 1 + (dt + 0.06) * 4.5) : 1;
 
       g.save();
@@ -780,10 +784,10 @@ function drawWaveformDock(g, state, phase, pulse, energy, areaColor, sat) {
       g.lineTo(nx + tailW, y);
       g.stroke();
 
-      // Golden pulsing finisher halo on the 4th (last) note of each instrument phrase!
-      if (n.phraseLast) {
-        g.strokeStyle = '#fff570';
-        g.lineWidth = 3;
+      // Golden pulsing accent halo on strong musical downbeats / FINAL JAM highlight notes!
+      if (n.isStrong || n.isFinalJam) {
+        g.strokeStyle = n.isFinalJam ? '#ff73e0' : '#fff570';
+        g.lineWidth = n.isFinalJam ? 3.2 : 2.6;
         g.beginPath();
         g.arc(nx, y, r + 6 + Math.sin(time * 16) * 2, 0, Math.PI * 2);
         g.stroke();
@@ -1361,7 +1365,9 @@ export function render(g, state) {
       z: s.z,
       draw: () => {
         const bounce = isPlaying ? (pulse * 0.045 + lvl * 0.04) : isShowcase ? pulse * 0.025 : 0;
-        const propSat = isRestored ? 1 : 0.07;
+        const partialProg = Math.max(0, Math.min(1, state.objProgress?.[o.id] || 0));
+        // Progressive partial color during phrase play, popping cleanly to 100% full color on restoration!
+        const propSat = isRestored ? 1 : 0.08 + partialProg * 0.66;
 
         // Subtle interior glowing frame for lane 2 (shop/indoor) props
         if (o.lane === 2 && !isShowcase) {
@@ -1380,30 +1386,35 @@ export function render(g, state) {
         drawSprite(g, s, o.x + s.ox, oyPos + s.oy, propSat, {
           scaleX: 1 + bounce * 0.6,
           scaleY: 1 + bounce,
-          glow: isPlaying ? rCol : isNear ? '#fff176' : null,
-          glowStrength: isPlaying ? 0.5 + lvl * 0.5 : isNear ? 0.45 : 0,
+          glow: isPlaying ? rCol : isNear ? '#fff176' : partialProg > 0.2 ? rCol : null,
+          glowStrength: isPlaying ? 0.5 + lvl * 0.5 : isNear ? 0.45 : partialProg * 0.35,
           bright: isNear ? 1.08 : 1
         });
       }
     });
   }
 
-  // Player Heroine with expressive state-driven motion (idle, dash, turn, hit, perfect, combo, restore, link, clear)
+  // Player Heroine with role-aware expressive state-driven motion (idle, dash, turn, hit, perfect, combo, restore, link, clear)
   const playerSprite = art.player;
   if (!isShowcase) {
     const isDashing = !!state.dash;
     const isMoving = move !== 0 || isDashing;
     const isFinaleClear = mode === 'finale' && state.clear;
-    const isFever = (state.streak ?? 0) >= 5;
+    const isFinalJam = state.songPhaseKind === 'FINAL_JAM';
+    const isFever = (state.streak ?? 0) >= 5 || isFinalJam;
     const stride = isMoving ? Math.abs(Math.sin(time * 16)) : 0;
     const hitPop = Math.max(0, state.hitAnim ?? 0);
     const isPerfectHit = state.hitResult !== 'GOOD';
+    const hitRole = state.hitRole || '';
     const restorePop = Math.max(0, state.restoreAnim ?? 0);
     const turnPop = Math.max(0, state.turnAnim ?? 0);
     const laneHop = Math.max(0, state.laneHop ?? 0);
     const clearBounce = isFinaleClear ? Math.abs(Math.sin(phase * Math.PI)) * 18 : 0;
     const grooveBounce = pulse * (isFever ? 7.5 : state.boost > 0 ? 6 : isMoving ? 3 : 3.2);
-    const hitLift = hitPop * (isPerfectHit ? 13 : 7);
+    // Role-specific musical reaction (DRUM/PERC punchy bounce, BASS deep groove, MELODY/SYNTH bright sparkle lift, VOICE/HARM wide sway)
+    const roleLiftMult = (hitRole === 'MELODY' || hitRole === 'SYNTH' || hitRole === 'AUX') ? 1.25 : (hitRole === 'BASS') ? 0.65 : 1.0;
+    const roleLeanMult = (hitRole === 'VOICE' || hitRole === 'HARM') ? 1.35 : (hitRole === 'BASS') ? 1.2 : 1.0;
+    const hitLift = hitPop * (isPerfectHit ? 13 : 7) * roleLiftMult;
     const hopY = (Math.sin(laneHop * Math.PI) * 26 + (isDashing ? 10 : stride * 7) + grooveBounce + hitLift + restorePop * 18 + clearBounce) * pDepth;
     const lean = isDashing
       ? facing * 0.14
@@ -1412,7 +1423,7 @@ export function render(g, state) {
         : isFinaleClear
           ? Math.sin(phase * Math.PI * 2) * 0.07
           : hitPop > 0.12
-            ? -facing * hitPop * (isPerfectHit ? 0.065 : 0.035)
+            ? -facing * hitPop * (isPerfectHit ? 0.062 : 0.034) * roleLeanMult
             : Math.sin(phase * Math.PI * 2) * (isFever ? 0.032 : 0.018);
     // Natural, crisp pose bounce synced to judgment without distorting artwork proportions
     const turnSquash = 1 - Math.sin(turnPop * Math.PI) * 0.18;

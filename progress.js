@@ -1,7 +1,22 @@
-export const APP_VERSION = 'Ver.3.1';
-export const CURRENT_SCORE_VERSION = 31;
-export const LEGACY_VERSION_CUTOFF = 3;
+// STREET JAM Ver.4.0 — Separated Version Management, Calibration Settings, Per-Route Records & Unmet Condition Analysis
+
+export const APP_VERSION = 'Ver.4.0';
+export const AUDIO_ENGINE_VERSION = '4.0.0';
+export const SONG_DATA_VERSION = '4.0.0';
+export const CHART_VERSION = '4.0.0';
+export const CURRENT_SCORE_VERSION = 40;
+export const SAVE_FORMAT_VERSION = 4;
+export const LEGACY_VERSION_CUTOFF = 40; // Ver.1 / Ver.2 / Ver.3.0 / Ver.3.1 are archived cleanly as LEGACY
 export const ranks = ['S', 'A', 'B', 'C', 'D'];
+
+export const DEFAULT_SETTINGS = {
+  visualOffsetMs: 0,
+  judgeOffsetMs: 0,
+  masterVol: 0.85,
+  bgmVol: 0.82,
+  playerVol: 0.96,
+  sfxVol: 0.72
+};
 
 export const isUnlocked = (number, records) => {
   if (number === 1) return true;
@@ -11,7 +26,6 @@ export const isUnlocked = (number, records) => {
   return !!records[base - 1]?.clear;
 };
 
-// Legacy score-threshold fallback (retained for export compatibility)
 export const rankFor = (score, thresholds) => ranks[thresholds.findIndex(value => score >= value)] ?? 'D';
 
 const hasSet = value => value instanceof Set ? value : new Set(Array.isArray(value) ? value : []);
@@ -133,7 +147,7 @@ export function analyzeUnmetConditions(stage, { restored, opened, parts, selecte
     if (mt.gateName && !mt.gateOpen) {
       unmetItems.push(`${roleTag}：「${mt.label}」（まず「${mt.gateName}」を開放）`);
     } else if (mt.gateName && mt.gateOpen) {
-      unmetItems.push(`${roleTag}：「${mt.label}」（エリア開放済み・あとは演奏して復活）`);
+      unmetItems.push(`${roleTag}：「${mt.label}」（エリア開放済み・フレーズ演奏で復活）`);
     } else {
       unmetItems.push(`${roleTag}：「${mt.label}」`);
     }
@@ -145,28 +159,28 @@ export function analyzeUnmetConditions(stage, { restored, opened, parts, selecte
     unmetItems.push(`音楽パート数が不足：現在 ${chosen.currentRoles} / 必要 ${chosen.needRoles}（あと ${chosen.remainRoles} パート）`);
   }
 
-  let headline = '時間切れ：クリア条件が未達成';
-  let nextAdvice = '制限時間内に未達成のクリア条件を完了しよう';
+  let headline = '楽曲終了：クリア条件が未達成';
+  let nextAdvice = '各フレーズを演奏して未達成のクリア条件を完了しよう';
 
   if (chosen.satisfied) {
     headline = 'クリア条件達成';
     nextAdvice = '全クリア条件を達成しました';
   } else if (chosen.missingLinks.length === 0 && chosen.missingTargets.length === 0 && chosen.remainRestored > 0) {
     const openedName = chosen.openedLinks.map(l => `「${l.name}」`).join('・');
-    headline = `時間切れ：復活対象数があと ${chosen.remainRestored} 対象不足（${chosen.currentRestored}/${chosen.needRestored}）`;
+    headline = `楽曲終了：復活対象数があと ${chosen.remainRestored} 対象不足（${chosen.currentRestored}/${chosen.needRestored}）`;
     nextAdvice = openedName
       ? `${openedName}は開放済み！あと ${chosen.remainRestored} 対象を復活させよう`
       : `あと ${chosen.remainRestored} 対象を復活させよう`;
   } else if (chosen.missingLinks.length === 0 && chosen.missingTargets.length > 0) {
     const target = chosen.missingTargets[0];
     const openedName = chosen.openedLinks.map(l => `「${l.name}」`).join('・');
-    headline = `時間切れ：${target.isFinal ? '最終対象' : '必須対象'}「${target.label}」が未復活`;
+    headline = `楽曲終了：${target.isFinal ? '最終対象' : '必須対象'}「${target.label}」が未復活`;
     nextAdvice = openedName
-      ? `${openedName}は開放済み！次は「${target.label}」を復活させればクリア`
-      : `次は「${target.label}」を復活させればクリア`;
+      ? `${openedName}は開放済み！次は「${target.label}」のフレーズを復活させよう`
+      : `次は「${target.label}」のフレーズを復活させよう`;
   } else if (chosen.missingLinks.length > 0) {
     const first = chosen.missingLinks[0];
-    headline = `時間切れ：必須リンク「${first.name}」が未成立`;
+    headline = `楽曲終了：必須リンク「${first.name}」が未成立`;
     const pairStep = first.missingPairLabels.length
       ? `「${first.missingPairLabels.join('」「')}」を復活させて「${first.name}」を開放しよう`
       : `「${first.name}」のリンクを成立させよう`;
@@ -179,7 +193,7 @@ export function analyzeUnmetConditions(stage, { restored, opened, parts, selecte
       nextAdvice = pairStep;
     }
   } else if (chosen.remainRoles > 0) {
-    headline = `時間切れ：音楽パート数があと ${chosen.remainRoles} パート不足（${chosen.currentRoles}/${chosen.needRoles}）`;
+    headline = `楽曲終了：音楽パート数があと ${chosen.remainRoles} パート不足（${chosen.currentRoles}/${chosen.needRoles}）`;
     nextAdvice = `異なる役割の対象をあと ${chosen.remainRoles} パート復活させよう`;
   }
 
@@ -192,42 +206,51 @@ export function analyzeUnmetConditions(stage, { restored, opened, parts, selecte
   };
 }
 
-// Unified Ver.3.1 Performance Evaluator — separates stage clear from rhythm performance rank.
-// Uses percentage-point ("ポイント") diffs to avoid misleading relative-% phrasing.
-export function evaluatePerformance({ counts, maxCombo = 0, clear = false, unmetSummary = null }) {
+/**
+ * Ver.4.0 Performance Evaluator (Section 37):
+ * - Accuracy = (PERFECT * 1.0 + GOOD * 0.5) / totalPlayableNotes
+ * - Hit Rate = (PERFECT + GOOD) / totalPlayableNotes (strictly separated from Accuracy)
+ * - Rank is driven strictly by musical accuracy & consistency (never boosted to S by bonus points alone!)
+ * - Stage Clear is evaluated independently from Performance Rank.
+ */
+export function evaluatePerformance({ counts, maxCombo = 0, clear = false, unmetSummary = null, playableTotal = null }) {
   const perfect = counts?.PERFECT ?? 0;
   const good = counts?.GOOD ?? 0;
   const miss = counts?.MISS ?? 0;
-  const totalNotes = perfect + good + miss;
+  const totalNotes = Math.max(perfect + good + miss, Number.isFinite(playableTotal) ? playableTotal : 0);
   const hitCount = perfect + good;
-  const accuracy = totalNotes > 0 ? Math.round(((perfect + good * 0.6) / totalNotes) * 100) : 0;
+  const accuracy = totalNotes > 0 ? Math.round(((perfect * 1.0 + good * 0.5) / totalNotes) * 100) : 0;
   const hitRate = totalNotes > 0 ? Math.round((hitCount / totalNotes) * 100) : 0;
-  const sComboTarget = Math.min(8, Math.max(4, Math.ceil(totalNotes * 0.45)));
+  const sComboTarget = Math.min(20, Math.max(8, Math.ceil(totalNotes * 0.25)));
 
-  let rank = 'D';
-  if (!clear) {
-    rank = accuracy >= 70 && hitRate >= 70 ? 'C' : 'D';
-  } else if (accuracy >= 90 && miss <= 2 && maxCombo >= sComboTarget) {
-    rank = 'S';
+  // Pure rhythm rank (independent of stage clear — Section 33!)
+  let rhythmRank = 'D';
+  if (accuracy >= 90 && hitRate >= 94 && maxCombo >= sComboTarget) {
+    rhythmRank = 'S';
   } else if (accuracy >= 78 && hitRate >= 82) {
-    rank = 'A';
-  } else if (accuracy >= 62 && hitRate >= 65) {
-    rank = 'B';
-  } else if (accuracy >= 42) {
-    rank = 'C';
+    rhythmRank = 'A';
+  } else if (accuracy >= 62 && hitRate >= 68) {
+    rhythmRank = 'B';
+  } else if (accuracy >= 45) {
+    rhythmRank = 'C';
   } else {
-    rank = 'D';
+    rhythmRank = 'D';
   }
+
+  // On FAILED, cap display rank at C only if needed? Section 33 explicitly says:
+  // "ステージのクリアと演奏ランクは分離してください。高精度で演奏していても攻略条件が不足している場合は、その事実を正確に表示してください。"
+  // Therefore keep the honest rhythmRank!
+  const rank = rhythmRank;
 
   let nextGoal = '';
   if (!clear) {
-    nextGoal = unmetSummary?.nextAdvice || '制限時間内に未達成のクリア条件を完了しよう';
+    nextGoal = unmetSummary?.nextAdvice || '各フレーズを演奏して未達成のクリア条件を完了しよう';
   } else if (rank === 'S') {
-    nextGoal = '✦ 最高ランク S 達成！別ルートやフルコンボにも挑戦しよう';
+    nextGoal = '✦ 最高ランク S 達成！別ルートのアレンジやフルコンボにも挑戦しよう';
   } else if (rank === 'A') {
     const tips = [];
     if (accuracy < 90) tips.push(`精度をあと ${90 - accuracy}ポイント改善（現在 ${accuracy}% → 目標 90%）`);
-    if (miss > 2) tips.push(`MISSをあと ${miss - 2}回減らす（目標 2以下）`);
+    if (hitRate < 94) tips.push(`成功率をあと ${94 - hitRate}ポイント改善（現在 ${hitRate}% → 目標 94%）`);
     if (maxCombo < sComboTarget) tips.push(`最大コンボあと ${sComboTarget - maxCombo}（目標 ${sComboTarget}）`);
     nextGoal = `Sランクまで：${tips.join(' ／ ')}`;
   } else if (rank === 'B') {
@@ -238,25 +261,26 @@ export function evaluatePerformance({ counts, maxCombo = 0, clear = false, unmet
   } else if (rank === 'C') {
     const tips = [];
     if (accuracy < 62) tips.push(`精度をあと ${62 - accuracy}ポイント改善（現在 ${accuracy}% → 目標 62%）`);
-    if (hitRate < 65) tips.push(`成功率をあと ${65 - hitRate}ポイント改善（現在 ${hitRate}% → 目標 65%）`);
+    if (hitRate < 68) tips.push(`成功率をあと ${68 - hitRate}ポイント改善（現在 ${hitRate}% → 目標 68%）`);
     nextGoal = `Bランクまで：${tips.join(' ／ ')}`;
   } else {
-    nextGoal = `Cランクまで：精度をあと ${Math.max(1, 42 - accuracy)}ポイント改善（現在 ${accuracy}% → 目標 42%）`;
+    nextGoal = `Cランクまで：精度をあと ${Math.max(1, 45 - accuracy)}ポイント改善（現在 ${accuracy}% → 目標 45%）`;
   }
 
   return { rank, accuracy, hitRate, totalNotes, maxCombo, sComboTarget, nextGoal };
 }
 
-const sanitizeCurrent = obj => {
+const sanitizeSlot = obj => {
   if (!obj || !Number.isFinite(obj.score) || !ranks.includes(obj.rank)) return null;
   return {
     score: Math.max(0, Math.round(obj.score)),
     rank: obj.rank,
     bestAccuracy: Number.isFinite(obj.bestAccuracy) ? Math.max(0, Math.min(100, Math.round(obj.bestAccuracy))) : null,
+    bestHitRate: Number.isFinite(obj.bestHitRate) ? Math.max(0, Math.min(100, Math.round(obj.bestHitRate))) : null,
     bestCombo: Number.isFinite(obj.bestCombo) ? Math.max(0, Math.round(obj.bestCombo)) : null,
-    scoreVersion: Number.isFinite(obj.scoreVersion) && obj.scoreVersion >= LEGACY_VERSION_CUTOFF
-      ? obj.scoreVersion
-      : CURRENT_SCORE_VERSION
+    completedFullSong: obj.completedFullSong === true,
+    clear: obj.clear === true,
+    scoreVersion: Number.isFinite(obj.scoreVersion) ? obj.scoreVersion : CURRENT_SCORE_VERSION
   };
 };
 
@@ -270,6 +294,11 @@ const sanitizeLegacy = obj => {
   };
 };
 
+/**
+ * Normalize & migrate any Ver.1 / Ver.2 / Ver.3.0 / Ver.3.1 / Ver.4.0 stage record.
+ * - Preserves `clear` unlock flag & `routesCleared`.
+ * - Isolates pre-Ver.4.0 (`scoreVersion < 40`) records in `legacy` so they are NEVER compared against Ver.4.0 full-song scores!
+ */
 export function normalizeRecord(item) {
   if (!item || typeof item !== 'object') return null;
   const routesCleared = Array.isArray(item.routesCleared)
@@ -277,126 +306,207 @@ export function normalizeRecord(item) {
     : [];
   const clear = item.clear === true;
 
-  // Ver.3.1 structured format (already has explicit current / legacy slots)
-  if ('current' in item || 'legacy' in item) {
-    const current = sanitizeCurrent(item.current);
+  // Ver.4.0 format
+  if (item.saveFormatVersion >= SAVE_FORMAT_VERSION) {
+    const current = sanitizeSlot(item.current);
     const legacy = sanitizeLegacy(item.legacy);
-    if (!current && !legacy && !clear && !routesCleared.length) return null;
+    const routes = {};
+    if (item.routes && typeof item.routes === 'object') {
+      for (const [rid, rdata] of Object.entries(item.routes)) {
+        const clean = sanitizeSlot(rdata);
+        if (clean) routes[rid] = clean;
+      }
+    }
+    if (!current && !legacy && !clear && !routesCleared.length && !Object.keys(routes).length) return null;
     return {
-      clear: clear || Boolean(legacy?.clear),
+      clear: clear || Boolean(current?.clear) || Boolean(legacy?.clear),
+      completedV4: Boolean(item.completedV4 || current?.completedFullSong),
       routesCleared,
       current,
+      routes,
       legacy,
-      scoreVersion: CURRENT_SCORE_VERSION
+      scoreVersion: CURRENT_SCORE_VERSION,
+      saveFormatVersion: SAVE_FORMAT_VERSION
     };
   }
 
-  // Migrate pre-Ver.3.1 flat record safely
+  // Ver.3.1 structured format -> archive Ver.3.x `current` into `legacy` cleanly (preserving older legacy if no v3 current)
+  if ('current' in item || 'legacy' in item) {
+    const v3Cur = item.current && Number.isFinite(item.current.score) && ranks.includes(item.current.rank) ? item.current : null;
+    const oldLeg = sanitizeLegacy(item.legacy);
+    const migratedLegacy = v3Cur
+      ? { score: Math.max(0, Math.round(v3Cur.score)), rank: v3Cur.rank, clear: clear, scoreVersion: v3Cur.scoreVersion || 31 }
+      : oldLeg;
+    if (!migratedLegacy && !clear && !routesCleared.length) return null;
+    return {
+      clear: clear || Boolean(migratedLegacy?.clear),
+      completedV4: false,
+      routesCleared,
+      current: null,
+      routes: {},
+      legacy: migratedLegacy,
+      scoreVersion: CURRENT_SCORE_VERSION,
+      saveFormatVersion: SAVE_FORMAT_VERSION
+    };
+  }
+
+  // Flat pre-Ver.3.1 record
   if (!Number.isFinite(item.score) || !ranks.includes(item.rank)) {
     if (!clear && !routesCleared.length) return null;
-    return { clear, routesCleared, current: null, legacy: null, scoreVersion: CURRENT_SCORE_VERSION };
+    return {
+      clear,
+      completedV4: false,
+      routesCleared,
+      current: null,
+      routes: {},
+      legacy: null,
+      scoreVersion: CURRENT_SCORE_VERSION,
+      saveFormatVersion: SAVE_FORMAT_VERSION
+    };
   }
 
   const ver = Number.isFinite(item.scoreVersion) ? item.scoreVersion : 1;
-  if (ver < LEGACY_VERSION_CUTOFF) {
-    // Old scoring era (v1/v2): isolate in `legacy` so it is NEVER compared against current Ver.3.x ranks!
-    return {
-      clear,
-      routesCleared,
-      current: null,
-      legacy: {
-        score: Math.max(0, Math.round(item.score)),
-        rank: item.rank,
-        clear,
-        scoreVersion: ver
-      },
-      scoreVersion: CURRENT_SCORE_VERSION
-    };
-  }
-
-  // Ver.3.0 flat record: same accuracy-based evaluation, promote directly to `current`
   return {
     clear,
+    completedV4: false,
     routesCleared,
-    current: sanitizeCurrent({
-      score: item.score,
+    current: null,
+    routes: {},
+    legacy: {
+      score: Math.max(0, Math.round(item.score)),
       rank: item.rank,
-      bestAccuracy: item.bestAccuracy,
-      bestCombo: item.bestCombo,
+      clear,
       scoreVersion: ver
-    }),
-    legacy: null,
-    scoreVersion: CURRENT_SCORE_VERSION
+    },
+    scoreVersion: CURRENT_SCORE_VERSION,
+    saveFormatVersion: SAVE_FORMAT_VERSION
   };
 }
 
 /**
- * Record a new run under the current Ver.3.1 evaluation rules.
- * - Keeps `legacy` untouched and NEVER compares `current` vs `legacy`.
- * - Preserves `clear` unlock flag and accumulated `routesCleared`.
+ * Record a completed Ver.4.0 run per-stage AND per-route.
+ * - NEVER compares Ver.4.0 runs against legacy records.
+ * - Preserves unlocks, legacy archive, and per-route fairness.
  */
-export function recordRunResult(prevRecord, { score, rank, accuracy, maxCombo, clear, routeId = null }) {
+export function recordRunResult(prevRecord, {
+  score,
+  rank,
+  accuracy,
+  hitRate = 0,
+  maxCombo,
+  clear,
+  completedFullSong = true,
+  routeId = 'linear',
+  usedAutoPlay = false
+}) {
   const prev = normalizeRecord(prevRecord) || {
     clear: false,
+    completedV4: false,
     routesCleared: [],
     current: null,
+    routes: {},
     legacy: null,
-    scoreVersion: CURRENT_SCORE_VERSION
+    scoreVersion: CURRENT_SCORE_VERSION,
+    saveFormatVersion: SAVE_FORMAT_VERSION
   };
-  const prevCur = prev.current;
+  if (usedAutoPlay) {
+    return { record: prev, saved: false, isNewBest: false, isFirstCurrent: false, hasLegacyOnlyBefore: !prev.current && Boolean(prev.legacy) };
+  }
+  const rKey = routeId || 'linear';
   const routesCleared = new Set(prev.routesCleared);
-  if (clear && routeId) routesCleared.add(routeId);
+  if (clear && routeId && routeId !== 'linear') routesCleared.add(routeId);
 
   const safeScore = Math.max(0, Math.round(score || 0));
   const safeAcc = Math.max(0, Math.min(100, Math.round(accuracy || 0)));
+  const safeHit = Math.max(0, Math.min(100, Math.round(hitRate || 0)));
   const safeCombo = Math.max(0, Math.round(maxCombo || 0));
 
-  let isNewBest = false;
-  let isFirstCurrent = false;
-  let nextCurrent = prevCur;
-
-  if (!prevCur) {
-    isFirstCurrent = true;
-    nextCurrent = {
-      score: safeScore,
-      rank,
-      bestAccuracy: safeAcc,
-      bestCombo: safeCombo,
-      scoreVersion: CURRENT_SCORE_VERSION
-    };
-  } else {
-    const rankImproved = ranks.indexOf(rank) < ranks.indexOf(prevCur.rank);
-    const scoreImproved = safeScore > prevCur.score;
-    const accImproved = safeAcc > (prevCur.bestAccuracy ?? -1);
-    isNewBest = rankImproved || scoreImproved;
-    nextCurrent = {
-      score: Math.max(prevCur.score, safeScore),
-      rank: rankImproved ? rank : prevCur.rank,
-      bestAccuracy: Math.max(prevCur.bestAccuracy ?? 0, safeAcc),
-      bestCombo: Math.max(prevCur.bestCombo ?? 0, safeCombo),
-      scoreVersion: CURRENT_SCORE_VERSION
-    };
-    if (!isNewBest && accImproved && clear) {
-      // Accuracy improvement preserved silently in bestAccuracy
+  const mergeSlot = oldSlot => {
+    if (!oldSlot) {
+      return {
+        isNewBest: false,
+        isFirst: true,
+        slot: {
+          score: safeScore,
+          rank,
+          bestAccuracy: safeAcc,
+          bestHitRate: safeHit,
+          bestCombo: safeCombo,
+          completedFullSong: Boolean(completedFullSong),
+          clear: Boolean(clear),
+          scoreVersion: CURRENT_SCORE_VERSION
+        }
+      };
     }
-  }
+    const rankImproved = ranks.indexOf(rank) < ranks.indexOf(oldSlot.rank);
+    const accImproved = safeAcc > (oldSlot.bestAccuracy ?? -1);
+    const scoreImproved = safeScore > oldSlot.score;
+    return {
+      isNewBest: rankImproved || accImproved || scoreImproved,
+      isFirst: false,
+      slot: {
+        score: Math.max(oldSlot.score, safeScore),
+        rank: rankImproved ? rank : oldSlot.rank,
+        bestAccuracy: Math.max(oldSlot.bestAccuracy ?? 0, safeAcc),
+        bestHitRate: Math.max(oldSlot.bestHitRate ?? 0, safeHit),
+        bestCombo: Math.max(oldSlot.bestCombo ?? 0, safeCombo),
+        completedFullSong: Boolean(oldSlot.completedFullSong || completedFullSong),
+        clear: Boolean(oldSlot.clear || clear),
+        scoreVersion: CURRENT_SCORE_VERSION
+      }
+    };
+  };
+
+  const stageRes = mergeSlot(prev.current);
+  const routeRes = mergeSlot(prev.routes?.[rKey] || null);
+  const nextRoutes = { ...(prev.routes || {}), [rKey]: routeRes.slot };
 
   return {
     record: {
       clear: Boolean(prev.clear || clear),
+      completedV4: Boolean(prev.completedV4 || completedFullSong),
       routesCleared: [...routesCleared],
-      current: nextCurrent,
+      current: stageRes.slot,
+      routes: nextRoutes,
       legacy: prev.legacy,
-      scoreVersion: CURRENT_SCORE_VERSION
+      scoreVersion: CURRENT_SCORE_VERSION,
+      saveFormatVersion: SAVE_FORMAT_VERSION
     },
-    isNewBest,
-    isFirstCurrent,
-    hasLegacyOnlyBefore: !prevCur && Boolean(prev.legacy)
+    saved: true,
+    isNewBest: routeRes.isNewBest,
+    isFirstCurrent: stageRes.isFirst,
+    hasLegacyOnlyBefore: !prev.current && Boolean(prev.legacy)
   };
 }
 
+export function sanitizeSettings(raw) {
+  const clamp = (v, min, max, def) => (Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : def);
+  return {
+    visualOffsetMs: Math.round(clamp(raw?.visualOffsetMs, -200, 200, DEFAULT_SETTINGS.visualOffsetMs)),
+    judgeOffsetMs: Math.round(clamp(raw?.judgeOffsetMs, -200, 200, DEFAULT_SETTINGS.judgeOffsetMs)),
+    masterVol: Number(clamp(raw?.masterVol, 0, 1, DEFAULT_SETTINGS.masterVol).toFixed(2)),
+    bgmVol: Number(clamp(raw?.bgmVol, 0, 1, DEFAULT_SETTINGS.bgmVol).toFixed(2)),
+    playerVol: Number(clamp(raw?.playerVol, 0, 1, DEFAULT_SETTINGS.playerVol).toFixed(2)),
+    sfxVol: Number(clamp(raw?.sfxVol, 0, 1, DEFAULT_SETTINGS.sfxVol).toFixed(2))
+  };
+}
+
+/**
+ * Compute robust median timing offset from calibration taps (ignores extreme outliers).
+ */
+export function computeCalibrationSuggestion(deltasMs) {
+  const clean = (deltasMs || []).filter(v => Number.isFinite(v) && Math.abs(v) <= 250).sort((a, b) => a - b);
+  if (clean.length < 3) return null;
+  const mid = Math.floor(clean.length / 2);
+  const median = clean.length % 2 === 1 ? clean[mid] : Math.round((clean[mid - 1] + clean[mid]) / 2);
+  const clamped = Math.max(-180, Math.min(180, Math.round(median)));
+  const snapped = Math.round(clamped / 5) * 5;
+  const trend = clamped <= -12 ? 'EARLY' : clamped >= 12 ? 'LATE' : 'SYNC';
+  return { suggestedMs: snapped, suggestedJudgeOffsetMs: snapped, medianMs: clamped, sampleCount: clean.length, trend };
+}
+
 export function loadProgress(test, storage) {
-  if (test) return { records: {}, muted: false };
+  if (test) return { records: {}, muted: false, settings: { ...DEFAULT_SETTINGS }, saveFormatVersion: SAVE_FORMAT_VERSION };
   try {
     const raw = JSON.parse(storage().getItem('street-jam-progress-v1'));
     const records = {};
@@ -404,15 +514,23 @@ export function loadProgress(test, storage) {
       const normalized = normalizeRecord(raw?.records?.[n]);
       if (normalized) records[n] = normalized;
     }
-    return { records, muted: raw?.muted === true };
+    return {
+      records,
+      muted: raw?.muted === true,
+      settings: sanitizeSettings(raw?.settings),
+      saveFormatVersion: SAVE_FORMAT_VERSION
+    };
   } catch {
-    return { records: {}, muted: false };
+    return { records: {}, muted: false, settings: { ...DEFAULT_SETTINGS }, saveFormatVersion: SAVE_FORMAT_VERSION };
   }
 }
 
 export function saveProgress(test, storage, progress) {
   if (test) return;
   try {
-    storage().setItem('street-jam-progress-v1', JSON.stringify(progress));
+    storage().setItem('street-jam-progress-v1', JSON.stringify({
+      ...progress,
+      saveFormatVersion: SAVE_FORMAT_VERSION
+    }));
   } catch {}
 }

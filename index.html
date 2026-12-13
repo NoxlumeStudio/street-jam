@@ -23,6 +23,8 @@
           <span class="district-tag" id="district">NOX LUME CITY</span>
         </div>
         <div class="settings">
+          <button type="button" id="audition-btn" hidden title="楽曲試聴・確認ラボ (?test=1)">♪ 試聴</button>
+          <button type="button" id="calib-btn" title="タイミング調整・音量ミキサー">⚙ 調整</button>
           <button type="button" id="guide-toggle" hidden aria-pressed="true" title="ガイド表示切替">✦ ガイド</button>
           <button type="button" id="pause-btn" hidden aria-label="一時停止" title="一時停止 (ESC)">⏸</button>
           <button type="button" id="mute" aria-pressed="false" title="音量切替">🔊</button>
@@ -35,9 +37,16 @@
           <div class="hud-brand-strip">
             <span class="hud-logo">STREET<em>JAM</em></span>
             <span class="hud-stage-label" id="hud-stage">STAGE 01 - FASHION STREET</span>
+            <span class="hud-song-meta">
+              <strong id="hud-song-title">NEON CATWALK</strong>
+              <em id="hud-section">INTRO</em>
+            </span>
           </div>
           <div class="stats">
-            <div class="stat-box stat-time"><span>TIME</span><strong id="time">01:15</strong></div>
+            <div class="stat-box stat-time">
+              <span>SONG</span><strong id="time">02:00</strong>
+              <i class="song-bar"><b id="song-progress-fill"></b></i>
+            </div>
             <div class="stat-box stat-score"><span>SCORE</span><strong id="score">0000000</strong></div>
             <div class="stat-box stat-color">
               <span>COLOR</span><strong id="color">0/9</strong>
@@ -56,13 +65,25 @@
           <div id="link-notice" hidden aria-live="polite"></div>
         </div>
 
+        <!-- Test Mode (?test=1) Live Chart Verification & Auto-Play Overlay -->
+        <aside id="dev-overlay" hidden aria-label="譜面同期確認ラボ">
+          <div class="dev-row dev-modes" role="group" aria-label="再生モード">
+            <button type="button" class="dev-pill" data-dev-mode="manual" aria-pressed="true">手動</button>
+            <button type="button" class="dev-pill" data-dev-mode="auto" aria-pressed="false">自動演奏</button>
+            <button type="button" class="dev-pill" data-dev-mode="backing" aria-pressed="false">伴奏のみ</button>
+            <button type="button" class="dev-pill" data-dev-mode="mute-player" aria-pressed="false">演奏音OFF</button>
+            <button type="button" class="dev-pill" id="dev-metro" aria-pressed="false">メトロノーム</button>
+          </div>
+          <div class="dev-telemetry" id="dev-telemetry">BAR 01:1 | INTRO | 0.00s | LAT 0ms</div>
+        </aside>
+
         <!-- Unified Sightline Target Progress, Link Cue, Live Tutorial Cue & Fever Status right above the Waveform -->
         <div class="waveform-status-row">
           <div id="now-target" hidden aria-live="polite">
             <span class="nt-role" id="now-target-role">DRUM</span>
             <strong id="now-target-name">シャッター</strong>
-            <span class="nt-progress" id="now-target-progress">RESTORE 0/3</span>
-            <span class="nt-remain" id="now-target-remain">あと3 HIT</span>
+            <span class="nt-progress" id="now-target-progress">フレーズ 0/0</span>
+            <span class="nt-remain" id="now-target-remain">演奏中</span>
             <span class="nt-dots" id="now-target-dots"><i></i><i></i><i></i><i></i><i></i></span>
           </div>
           <div id="link-cue" hidden aria-live="polite"></div>
@@ -119,7 +140,7 @@
           <div class="panel-checker" aria-hidden="true"></div>
           <p class="edition" id="route-stage-meta">STAGE 01 ／ FASHION STREET</p>
           <h2 id="route-heading" tabindex="-1">演奏ルートを選択 <span>✦</span></h2>
-          <p class="route-sub">選んだルートで演奏する楽器・リズム・楽曲アレンジが変わります</p>
+          <p class="route-sub">選んだルートで演奏する楽器・譜面・楽曲アレンジが変わります（1曲フル演奏）</p>
           <div id="route-cards" class="route-cards" role="radiogroup" aria-label="ルート一覧"></div>
           <div class="route-actions">
             <span class="route-key-hint">カードで選択（← →） ／ スタートボタン・SPACE・Enterで開始</span>
@@ -130,18 +151,18 @@
 
       <section id="title" class="screen" aria-label="タイトル画面">
         <div class="intro">
-          <p class="edition">4 AREAS <b>／</b> 12 STAGES <b>／</b> STREET RHYTHM ACTION</p>
+          <p class="edition">4 AREAS <b>／</b> 12 ORIGINAL SONGS <b>／</b> STREET RHYTHM ACTION</p>
           <h1>STREET<br><em>JAM</em><span class="star">✦</span></h1>
-          <p class="tagline">街を鳴らせ。色を取り戻せ。</p>
-          <p class="copy">ルートを選んで街の楽器を演奏しよう。<br>右から流れるコマンドを左の判定枠で押して、モノクロの街に色と音を取り戻そう。</p>
+          <p class="tagline">街が楽器。プレイそのものが演奏。</p>
+          <p class="copy">1ステージ＝1曲フル演奏。押した瞬間に街の楽器がリアルに鳴り響く。<br>フレーズを奏でて色彩を取り戻し、FINAL JAMで街をひとつにしよう。</p>
           <button type="button" id="start" class="primary">PLAY <span>✦</span></button>
         </div>
         <div class="title-controls">
           <b>CONTROLS</b>
-          <div class="guide-row"><kbd>← ↓ ↑ →</kbd><span>流れてくる矢印を順番に押す</span></div>
-          <div class="guide-row"><kbd>SPACE</kbd><span>大きめSPACEノーツで決め！</span></div>
-          <div class="guide-row"><kbd>ROUTE</kbd><span>分岐ステージで演奏ルート選択</span></div>
-          <div class="guide-row"><kbd>TOUCH</kbd><span>スマホは下のボタンをタップ</span></div>
+          <div class="guide-row"><kbd>← ↓ ↑ →</kbd><span>流れてくる矢印で楽器を演奏</span></div>
+          <div class="guide-row"><kbd>SPACE</kbd><span>強拍・決めフレーズのアクセント</span></div>
+          <div class="guide-row"><kbd>⚙ 調整</kbd><span>判定/表示オフセット＆音量バランス</span></div>
+          <div class="guide-row"><kbd>TOUCH</kbd><span>スマホは下の5ボタンをタップ</span></div>
         </div>
       </section>
 
@@ -164,6 +185,7 @@
               <div class="detail-checker" aria-hidden="true"></div>
               <p id="stage-meta" class="edition"></p>
               <h3 id="stage-name"></h3>
+              <p id="stage-song-info" class="stage-song-info"></p>
               <p id="stage-theme"></p>
               <p id="stage-goal"></p>
               <p id="stage-best"></p>
@@ -175,7 +197,7 @@
           </div>
           <div class="select-footer">
             <button type="button" class="secondary" id="back-title">◀ タイトル</button>
-            <span id="app-version" class="version-tag">Ver.3.1</span>
+            <span id="app-version" class="version-tag">Ver.4.0</span>
           </div>
         </div>
       </section>
@@ -188,6 +210,7 @@
           <p id="pause-goal" class="pause-goal"></p>
           <div class="pause-actions">
             <button type="button" id="pause-resume" class="primary">再開 <span>▶</span></button>
+            <button type="button" id="pause-calib" class="secondary">⚙ タイミング・音量</button>
             <button type="button" id="pause-retry" class="secondary">リトライ</button>
             <button type="button" id="pause-map" class="secondary">ステージ選択</button>
           </div>
@@ -225,15 +248,149 @@
           <div class="panel-checker" aria-hidden="true"></div>
           <p class="edition">FINAL FESTIVAL COMPLETE</p>
           <h2>街がひとつの音になった <span>✦</span></h2>
-          <p>原宿からネオンの街まで、つないだ音がフェスティバルに響いた。<br>街の色彩とビートは、いま最高潮に輝いている。</p>
+          <p>原宿からネオンの街まで、12曲の演奏がつながりフェスティバルに響いた。<br>街の色彩とビートは、いま最高潮に輝いている。</p>
           <p id="ending-progress"></p>
           <button type="button" id="ending-map" class="primary">ステージ選択へ <span>✦</span></button>
         </div>
       </section>
 
+      <!-- Timing Calibration & Audio Mix Settings Modal -->
+      <section id="calib-modal" class="screen modal-overlay" hidden aria-label="タイミング調整と音量設定">
+        <div class="modal-panel calib-panel">
+          <div class="panel-checker" aria-hidden="true"></div>
+          <div class="modal-head">
+            <div>
+              <p class="edition">TIMING CALIBRATION &amp; AUDIO MIX</p>
+              <h2>タイミング・音量調整</h2>
+            </div>
+            <button type="button" id="calib-close" class="secondary">閉じる ✕</button>
+          </div>
+
+          <div class="calib-grid">
+            <div class="calib-card">
+              <h3>タイミングオフセット</h3>
+              <div class="calib-row">
+                <div class="calib-label">
+                  <strong>判定オフセット</strong>
+                  <span id="calib-judge-val">0 ms</span>
+                </div>
+                <div class="calib-controls">
+                  <button type="button" class="step-btn" data-calib="judge" data-delta="-5">-5</button>
+                  <input type="range" id="calib-judge-range" min="-200" max="200" step="5" value="0">
+                  <button type="button" class="step-btn" data-calib="judge" data-delta="5">+5</button>
+                </div>
+                <small class="calib-hint">＋：遅めの入力をジャスト寄りにする（LATEが多いとき）／ −：早めの入力をジャスト寄りにする（EARLYが多いとき）</small>
+              </div>
+
+              <div class="calib-row">
+                <div class="calib-label">
+                  <strong>表示オフセット</strong>
+                  <span id="calib-visual-val">0 ms</span>
+                </div>
+                <div class="calib-controls">
+                  <button type="button" class="step-btn" data-calib="visual" data-delta="-5">-5</button>
+                  <input type="range" id="calib-visual-range" min="-200" max="200" step="5" value="0">
+                  <button type="button" class="step-btn" data-calib="visual" data-delta="5">+5</button>
+                </div>
+                <small class="calib-hint">＋：ノーツが少し早めに判定枠へ届く ／ −：ノーツが少し遅めに届く（音ズレ補正用）</small>
+              </div>
+
+              <div class="calib-tap-box">
+                <div class="calib-tap-actions">
+                  <button type="button" id="calib-tap-toggle" class="secondary">メトロノーム計測 開始</button>
+                  <button type="button" id="calib-tap-pad" class="primary" disabled>ビートに合わせてタップ / SPACE</button>
+                </div>
+                <p id="calib-tap-status" class="calib-tap-status">120 BPM のクリックに合わせて8〜16回タップすると、中央値から推奨判定オフセットを算出します。</p>
+                <div class="calib-tap-apply">
+                  <button type="button" id="calib-apply-suggest" class="secondary" hidden>推奨値を適用</button>
+                  <button type="button" id="calib-reset" class="secondary">初期値に戻す (0ms)</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="calib-card">
+              <h3>音量バランス</h3>
+              <div class="calib-row">
+                <div class="calib-label"><strong>マスター音量</strong><span id="vol-master-val">85%</span></div>
+                <input type="range" id="vol-master" min="0" max="100" step="1" value="85">
+              </div>
+              <div class="calib-row">
+                <div class="calib-label"><strong>伴奏・バンド (BGM)</strong><span id="vol-bgm-val">82%</span></div>
+                <input type="range" id="vol-bgm" min="0" max="100" step="1" value="82">
+              </div>
+              <div class="calib-row">
+                <div class="calib-label"><strong>プレイヤー演奏音</strong><span id="vol-player-val">96%</span></div>
+                <input type="range" id="vol-player" min="0" max="100" step="1" value="96">
+              </div>
+              <div class="calib-row">
+                <div class="calib-label"><strong>効果音・クリック (SFX)</strong><span id="vol-sfx-val">72%</span></div>
+                <input type="range" id="vol-sfx" min="0" max="100" step="1" value="72">
+              </div>
+              <p id="calib-latency-info" class="calib-hint">オーディオ出力レイテンシ自動補正: 0 ms</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Test Mode (?test=1) Music Audition Lab Modal -->
+      <section id="audition-modal" class="screen modal-overlay" hidden aria-label="楽曲試聴・アレンジ確認ラボ">
+        <div class="modal-panel audition-panel">
+          <div class="panel-checker" aria-hidden="true"></div>
+          <div class="modal-head">
+            <div>
+              <p class="edition">TEST MODE — FULL 12-SONG AUDITION LAB</p>
+              <h2 id="aud-song-title">NEON CATWALK</h2>
+            </div>
+            <button type="button" id="aud-close" class="secondary">閉じる ✕</button>
+          </div>
+
+          <div class="aud-selectors">
+            <label>ステージ
+              <select id="aud-stage-select"></select>
+            </label>
+            <label>ルート
+              <select id="aud-route-select"></select>
+            </label>
+            <label>ミックス
+              <select id="aud-mix-mode">
+                <option value="full">完成アレンジ (Full Mix)</option>
+                <option value="backing">伴奏のみ (Backing Only)</option>
+                <option value="player">プレイヤー担当のみ (Player Only)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="aud-meta-strip" id="aud-meta-strip">
+            <span>エレクトロポップ</span><span>120 BPM</span><span>A minor</span><span>60 小節 / 02:00</span>
+          </div>
+
+          <div class="aud-transport">
+            <button type="button" id="aud-play-toggle" class="primary">▶ 再生</button>
+            <button type="button" id="aud-stop" class="secondary">■ 停止</button>
+            <div class="aud-progress-wrap">
+              <div class="aud-pos-text" id="aud-pos-text">BAR 01:1 ／ INTRO ／ 00:00 / 02:00</div>
+              <div class="aud-progress-bar"><b id="aud-progress-fill"></b></div>
+            </div>
+          </div>
+
+          <div class="aud-block">
+            <span class="aud-block-label">セクションジャンプ</span>
+            <div id="aud-sections" class="aud-chips"></div>
+          </div>
+
+          <div class="aud-block">
+            <div class="aud-block-head">
+              <span class="aud-block-label">8パート SOLO / MUTE ミキサー</span>
+              <button type="button" id="aud-reset-mixer" class="step-btn">全解除</button>
+            </div>
+            <div id="aud-roles" class="aud-roles"></div>
+          </div>
+        </div>
+      </section>
+
       <footer id="bottom-bar">
-        <span class="footer-brand">STREET JAM <small id="footer-version" class="footer-ver">Ver.3.1</small></span>
-        <span id="footer-help">← ↓ ↑ → ＆ SPACE でリズム演奏　／　移動は自動ダッシュ</span>
+        <span class="footer-brand">STREET JAM <small id="footer-version" class="footer-ver">Ver.4.0</small></span>
+        <span id="footer-help">← ↓ ↑ → ＆ SPACE で楽器を演奏　／　⚙ 調整 で判定オフセット設定</span>
       </footer>
     </div>
 
