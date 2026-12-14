@@ -3,10 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="STREET JAM">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0d0916">
   <meta name="description" content="4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション">
   <meta property="og:title" content="STREET JAM | Nox Lume Studio">
   <meta property="og:description" content="4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション">
   <title>STREET JAM | Nox Lume Studio</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@700;800&family=M+PLUS+Rounded+1c:wght@700;800;900&display=swap" rel="stylesheet">
@@ -14,23 +23,28 @@
 </head>
 <body>
   <main id="frame">
-    <div id="stage">
-      <canvas id="street" width="1200" height="675" aria-label="街の演奏ステージ"></canvas>
+    <div id="stage-slot">
+      <div id="stage">
+        <canvas id="street" width="1200" height="675" aria-label="街の演奏ステージ"></canvas>
 
-      <header id="topbar">
-        <div class="brand-group">
-          <span class="brand">NOX LUME<span> STUDIO</span></span>
-          <span class="district-tag" id="district">NOX LUME CITY</span>
-        </div>
-        <div class="settings">
-          <button type="button" id="audition-btn" hidden title="楽曲試聴・確認ラボ (?test=1)">♪ 試聴</button>
-          <button type="button" id="calib-btn" title="タイミング調整・音量ミキサー">⚙ 調整</button>
-          <button type="button" id="guide-toggle" hidden aria-pressed="true" title="ガイド表示切替">✦ ガイド</button>
-          <button type="button" id="pause-btn" hidden aria-label="一時停止" title="一時停止 (ESC)">⏸</button>
-          <button type="button" id="mute" aria-pressed="false" title="音量切替">🔊</button>
-          <button type="button" id="full" title="全画面切替">⛶</button>
-        </div>
-      </header>
+        <header id="topbar">
+          <div class="brand-group">
+            <span class="brand">NOX LUME<span> STUDIO</span></span>
+            <span class="district-tag" id="district">NOX LUME CITY</span>
+          </div>
+          <div class="settings">
+            <button type="button" id="audition-btn" hidden title="楽曲試聴・確認ラボ (?test=1)">♪ 試聴</button>
+            <button type="button" id="calib-btn" title="タイミング調整・音量ミキサー">⚙ 調整</button>
+            <button type="button" id="guide-toggle" hidden aria-pressed="true" title="ガイド表示切替">✦ ガイド</button>
+            <button type="button" id="pause-btn" hidden aria-label="一時停止" title="一時停止 (ESC)">⏸</button>
+            <button type="button" id="mute" aria-pressed="false" title="音量切替">🔊</button>
+            <button type="button" id="full" class="fs-btn fs-btn-bar" data-fullscreen-toggle aria-pressed="false" title="全画面表示切替">
+              <svg class="fs-icon fs-icon-enter" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="fs-icon fs-icon-exit" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5M3 3l6 6M21 3l-6 6M3 21l6-6M21 21l-6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="fs-label">FULLSCREEN</span>
+            </button>
+          </div>
+        </header>
 
       <section id="hud" hidden aria-label="プレイ状況">
         <div class="hud-top">
@@ -150,12 +164,23 @@
       </section>
 
       <section id="title" class="screen" aria-label="タイトル画面">
+        <button type="button" id="title-fullscreen-btn" class="fs-btn fs-btn-title" data-fullscreen-toggle aria-pressed="false" title="全画面表示切替">
+          <svg class="fs-icon fs-icon-enter" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="fs-icon fs-icon-exit" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5M3 3l6 6M21 3l-6 6M3 21l6-6M21 21l-6-6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="fs-label">FULLSCREEN</span>
+        </button>
         <div class="intro">
           <p class="edition">4 AREAS <b>／</b> 12 ORIGINAL SONGS <b>／</b> STREET RHYTHM ACTION</p>
           <h1>STREET<br><em>JAM</em><span class="star">✦</span></h1>
           <p class="tagline">街が楽器。プレイそのものが演奏。</p>
           <p class="copy">1ステージ＝1曲フル演奏。押した瞬間に街の楽器がリアルに鳴り響く。<br>フレーズを奏でて色彩を取り戻し、FINAL JAMで街をひとつにしよう。</p>
-          <button type="button" id="start" class="primary">PLAY <span>✦</span></button>
+          <div class="title-cta-row">
+            <button type="button" id="start" class="primary">PLAY <span>✦</span></button>
+            <button type="button" id="pwa-install-btn" class="secondary pwa-install-btn" data-pwa-install title="ホーム画面やPCにアプリとして追加">
+              <svg class="pwa-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>アプリとしてインストール</span>
+            </button>
+          </div>
         </div>
         <div class="title-controls">
           <b>CONTROLS</b>
@@ -211,6 +236,11 @@
           <div class="pause-actions">
             <button type="button" id="pause-resume" class="primary">再開 <span>▶</span></button>
             <button type="button" id="pause-calib" class="secondary">⚙ タイミング・音量</button>
+            <button type="button" id="pause-full" class="secondary fs-btn fs-btn-menu" data-fullscreen-toggle aria-pressed="false" title="全画面表示切替">
+              <svg class="fs-icon fs-icon-enter" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg class="fs-icon fs-icon-exit" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5M3 3l6 6M21 3l-6 6M3 21l6-6M21 21l-6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="fs-label">FULLSCREEN</span>
+            </button>
             <button type="button" id="pause-retry" class="secondary">リトライ</button>
             <button type="button" id="pause-map" class="secondary">ステージ選択</button>
           </div>
@@ -263,7 +293,14 @@
               <p class="edition">TIMING CALIBRATION &amp; AUDIO MIX</p>
               <h2>タイミング・音量調整</h2>
             </div>
-            <button type="button" id="calib-close" class="secondary">閉じる ✕</button>
+            <div class="modal-head-actions">
+              <button type="button" id="calib-full" class="secondary fs-btn fs-btn-menu" data-fullscreen-toggle aria-pressed="false" title="全画面表示切替">
+                <svg class="fs-icon fs-icon-enter" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="fs-icon fs-icon-exit" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5M3 3l6 6M21 3l-6 6M3 21l6-6M21 21l-6-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span class="fs-label">FULLSCREEN</span>
+              </button>
+              <button type="button" id="calib-close" class="secondary">閉じる ✕</button>
+            </div>
           </div>
 
           <div class="calib-grid">
@@ -329,6 +366,31 @@
               <p id="calib-latency-info" class="calib-hint">オーディオ出力レイテンシ自動補正: 0 ms</p>
             </div>
           </div>
+
+          <div class="pwa-settings-strip">
+            <div class="pwa-settings-block">
+              <div class="pwa-settings-title">
+                <strong>PWA・オフライン＆アップデート</strong>
+                <span id="pwa-offline-status" class="pwa-status-chip">オフライン準備を確認中...</span>
+              </div>
+              <div class="pwa-settings-actions">
+                <button type="button" id="calib-install-btn" class="step-btn pwa-install-mini" data-pwa-install>⬇ アプリとしてインストール</button>
+                <button type="button" id="pwa-check-update" class="step-btn">↻ 最新バージョン確認</button>
+              </div>
+            </div>
+            <div class="pwa-settings-block">
+              <div class="pwa-settings-title">
+                <strong>セーブデータ引き継ぎ（バックアップ）</strong>
+                <span id="save-backup-status" class="pwa-status-chip">自動保存保護済み</span>
+              </div>
+              <div class="pwa-settings-actions">
+                <button type="button" id="save-export-btn" class="step-btn">書き出し (JSON)</button>
+                <button type="button" id="save-import-btn" class="step-btn">読み込み (復元)</button>
+                <input type="file" id="save-import-file" accept=".json,application/json" hidden>
+              </div>
+              <small class="calib-hint">アップデート時もセーブは維持されます。iPhoneのSafariとホーム画面PWA間で移行する際にご利用ください。</small>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -388,11 +450,46 @@
         </div>
       </section>
 
+      <!-- PWA Install Guide Modal (iOS Safari & Fallback Browsers) -->
+      <section id="pwa-install-modal" class="screen modal-overlay" hidden aria-label="アプリインストール案内">
+        <div class="modal-panel pwa-guide-panel">
+          <div class="panel-checker" aria-hidden="true"></div>
+          <div class="modal-head">
+            <div>
+              <p class="edition">INSTALL STREET JAM APP</p>
+              <h2 id="pwa-guide-title">ホーム画面に追加してアプリ起動</h2>
+            </div>
+            <button type="button" id="pwa-guide-close" class="secondary">閉じる ✕</button>
+          </div>
+          <div id="pwa-guide-body" class="pwa-guide-body"></div>
+          <p class="pwa-guide-note">※ インストールしなくても、通常のブラウザからそのままプレイできます。</p>
+        </div>
+      </section>
+
+      <!-- Safe Auto-Update Banner (Shown only at safe non-gameplay moments) -->
+      <div id="pwa-update-banner" hidden role="status" aria-live="polite">
+        <span id="pwa-update-text">✦ 新しいバージョンが準備できました</span>
+        <div class="pwa-update-actions">
+          <button type="button" id="pwa-update-apply" class="primary pwa-update-btn">今すぐ更新</button>
+          <button type="button" id="pwa-update-later" class="secondary pwa-update-later">あとで</button>
+        </div>
+      </div>
+
+      <div id="offline-badge" hidden role="status" aria-live="polite">
+        <i class="offline-dot" aria-hidden="true"></i>
+        <span>オフラインモード（キャッシュでプレイ中）</span>
+      </div>
+
+      <div id="fullscreen-notice" hidden role="status" aria-live="polite"></div>
+
       <footer id="bottom-bar">
         <span class="footer-brand">STREET JAM <small id="footer-version" class="footer-ver">Ver.4.0</small></span>
         <span id="footer-help">← ↓ ↑ → ＆ SPACE で楽器を演奏　／　⚙ 調整 で判定オフセット設定</span>
       </footer>
+      </div>
     </div>
+
+    <div id="orientation-hint" hidden aria-live="polite">↻ 横画面（LANDSCAPE）でのプレイをおすすめします</div>
 
     <!-- Legacy Touch Placeholder (kept hidden; direct 5-button waveform dock serves mobile cleanly) -->
     <div id="touch" hidden aria-label="スマホ操作パッド">

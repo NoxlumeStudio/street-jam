@@ -68,7 +68,11 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  if (blockedFiles.has(pathname) || pathname.split('/').some(seg => seg.startsWith('.'))) {
+  if (
+    blockedFiles.has(pathname) ||
+    pathname.startsWith('/scripts/') ||
+    pathname.split('/').some(seg => seg.startsWith('.'))
+  ) {
     res.writeHead(404);
     res.end('Not Found');
     return;
@@ -84,12 +88,20 @@ const server = http.createServer((req, res) => {
   }
 
   const ext = path.extname(found.fullPath).toLowerCase();
-  const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+  const contentType = pathname === '/manifest.json'
+    ? 'application/manifest+json; charset=utf-8'
+    : (MIME_TYPES[ext] || 'application/octet-stream');
   const headers = {
     'Content-Type': contentType,
     'Content-Length': found.stat.size,
   };
-  if (pathname === '/' || /\.(html|js|mjs|css)$/i.test(pathname)) {
+  if (
+    pathname === '/' ||
+    pathname === '/sw.js' ||
+    pathname === '/manifest.json' ||
+    pathname === '/pwa-assets.json' ||
+    /\.(html|js|mjs|css)$/i.test(pathname)
+  ) {
     headers['Cache-Control'] = 'no-store';
   }
 

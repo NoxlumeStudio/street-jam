@@ -534,3 +534,51 @@ export function saveProgress(test, storage, progress) {
     }));
   } catch {}
 }
+
+/**
+ * Serialize validated save data into a portable JSON backup string
+ * (helps players migrate saves between Safari browser and iOS Home Screen PWA, or across devices).
+ */
+export function exportSaveBackup(progress) {
+  const cleanRecords = {};
+  for (let n = 1; n <= 12; n++) {
+    const norm = normalizeRecord(progress?.records?.[n]);
+    if (norm) cleanRecords[n] = norm;
+  }
+  return JSON.stringify({
+    app: 'street-jam',
+    appVersion: APP_VERSION,
+    saveFormatVersion: SAVE_FORMAT_VERSION,
+    exportedAt: new Date().toISOString(),
+    muted: progress?.muted === true,
+    settings: sanitizeSettings(progress?.settings),
+    records: cleanRecords
+  });
+}
+
+/**
+ * Parse and validate a portable save backup string without risking corruption.
+ * Returns normalized progress object or null if invalid.
+ */
+export function importSaveBackup(rawText) {
+  try {
+    const parsed = JSON.parse(String(rawText || '').trim());
+    if (!parsed || typeof parsed !== 'object') return null;
+    if (parsed.app && parsed.app !== 'street-jam') return null;
+    if (!parsed.records || typeof parsed.records !== 'object') return null;
+    const records = {};
+    for (let n = 1; n <= 12; n++) {
+      const norm = normalizeRecord(parsed.records[n] ?? parsed.records[String(n)]);
+      if (norm) records[n] = norm;
+    }
+    return {
+      records,
+      muted: parsed.muted === true,
+      settings: sanitizeSettings(parsed.settings),
+      saveFormatVersion: SAVE_FORMAT_VERSION
+    };
+  } catch {
+    return null;
+  }
+}
+

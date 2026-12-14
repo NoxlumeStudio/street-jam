@@ -24,8 +24,17 @@ import {
   loadProgress,
   saveProgress,
   sanitizeSettings,
-  computeCalibrationSuggestion
+  computeCalibrationSuggestion,
+  exportSaveBackup,
+  importSaveBackup
 } from './progress.js';
+import {
+  createPwaController,
+  isPwaStandalone,
+  isSmartphonePwa,
+  isIOSDevice,
+  tryLockLandscape
+} from './pwa.js';
 
 const $ = id => document.getElementById(id);
 const canvasEl = $('street');
@@ -81,18 +90,22 @@ let devMetroOn = false;
 let calibOpen = false;
 let calibResumedPause = false;
 let auditionOpen = false;
+let pwaGuideOpen = false;
+let updateBannerDismissed = false;
+let pwa = null;
 
-const isPortraitMode = () => {
-  const vw = window.visualViewport?.width || window.innerWidth;
-  const vh = window.visualViewport?.height || window.innerHeight;
-  return vh > vw && vw <= 900;
-};
-const isMobileMode = () => mobile.matches || isPortraitMode() || (navigator.maxTouchPoints > 0 && window.innerWidth <= 1024);
+const BASE_WIDTH = 1200;
+const BASE_HEIGHT = 675;
+let currentStageScale = 1;
+let fitRafId = 0;
+let fsNoticeTimer = 0;
+
+const isMobileMode = () => mobile.matches || (navigator.maxTouchPoints > 0 && Math.min(window.innerWidth, window.innerHeight) <= 1024);
 
 const newState = (mode, stage) => ({
   stage,
   mode,
-  isPortrait: isPortraitMode(),
+  isPortrait: false,
   selectedRoute: null,
   songChart: null,
   songBeatSec: stage.beat,
@@ -172,14 +185,25 @@ const formatClock = sec => {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 };
 
-function syncCanvasResolution() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const targetW = Math.round(1200 * dpr);
-  const targetH = Math.round(675 * dpr);
+function syncCanvasResolution(stageScale = currentStageScale) {
+  const dpr = window.devicePixelRatio || 1;
+  // Match effective physical pixel density while staying within [1x, 2x] logical resolution for crispness & mobile performance
+  const effectiveScale = Math.max(1, Math.min(2, stageScale * dpr));
+  const targetW = Math.round(BASE_WIDTH * effectiveScale);
+  const targetH = Math.round(BASE_HEIGHT * effectiveScale);
   if (canvasEl.width !== targetW || canvasEl.height !== targetH) {
     canvasEl.width = targetW;
     canvasEl.height = targetH;
   }
+}
+
+function clientToStagePoint(clientX, clientY) {
+  const rect = $('stage').getBoundingClientRect();
+  if (!rect.width || !rect.height) return { x: 0, y: 0 };
+  return {
+    x: ((clientX - rect.left) / rect.width) * BASE_WIDTH,
+    y: ((clientY - rect.top) / rect.height) * BASE_HEIGHT
+  };
 }
 
 function setFacing(s, dir) {
@@ -371,13 +395,15 @@ function spawnAmbientNotes(s) {
   }
 }
 
-// --- Screen & Responsive Layout ---
+// --- Screen & Unified Viewport Scaling (Canonical 1200x675 / 16:9 Across All Devices) ---
 const show = mode => {
   for (const id of ['title', 'select', 'route-select', 'results', 'ending']) $(id).hidden = mode !== id;
   const isPlaying = mode === 'play' || mode === 'finale';
   const hasGuideBtn = mode === 'play';
   $('hud').hidden = !isPlaying;
   $('stage').classList.toggle('is-playing', isPlaying);
+  $('stage').classList.toggle('is-title', mode === 'title');
+  $('stage').classList.toggle('is-test', testMode);
   $('stage').classList.toggle('has-guide', hasGuideBtn);
   $('pause-btn').hidden = mode !== 'play';
   $('guide-toggle').hidden = !hasGuideBtn;
@@ -393,40 +419,91 @@ const show = mode => {
     $('link-notice').hidden = true;
   }
   $('district').textContent = mode === 'title' ? 'NOX LUME CITY' : areas[state.stage.area].name;
+  if (isPlaying) {
+    $('pwa-update-banner').hidden = true;
+  } else {
+    if (mode === 'title' || mode === 'select') pwa?.checkForUpdate(false);
+    pwa?.notifyIfSafe();
+  }
   fit();
 };
 
 function fit() {
-  syncCanvasResolution();
   const frameEl = $('frame');
-  const isPort = isPortraitMode();
-  const isMob = isMobileMode();
-  state.isPortrait = isPort;
-  frameEl.classList.toggle('is-portrait', isPort);
-  frameEl.classList.toggle('is-mobile', isMob);
+  const slotEl = $('stage-slot');
+  const stageEl = $('stage');
+  const vv = window.visualViewport;
+  const standalone = isPwaStandalone();
+  const phonePwa = isSmartphonePwa();
 
-  if (isPort) {
-    $('stage').style.removeProperty('--scale');
+  // Keep #frame synced to the exact visible viewport (tracks mobile address bars & browser chrome changes)
+  if (vv && vv.width > 0 && vv.height > 0 && (!vv.scale || Math.abs(vv.scale - 1) < 0.02)) {
+    frameEl.style.width = `${Math.round(vv.width)}px`;
+    frameEl.style.height = `${Math.round(vv.height)}px`;
+    frameEl.style.left = `${Math.round(vv.offsetLeft)}px`;
+    frameEl.style.top = `${Math.round(vv.offsetTop)}px`;
   } else {
-    const r = frameEl.getBoundingClientRect();
-    const v = window.visualViewport;
-    const scale = Math.min(r.width / 1200, r.height / 675, (v?.width || r.width) / 1200, (v?.height || r.height) / 675);
-    $('stage').style.setProperty('--scale', scale);
+    frameEl.style.width = '';
+    frameEl.style.height = '';
+    frameEl.style.left = '';
+    frameEl.style.top = '';
   }
 
-  const isPlayable = state.mode === 'play' && !manualPause && !calibOpen && !auditionOpen;
+  // Measure safe-area-adjusted interior slot to guarantee notches & system bars never obscure the game
+  const slotRect = slotEl.getBoundingClientRect();
+  const availW = Math.max(1, slotRect.width);
+  const availH = Math.max(1, slotRect.height);
+  const scale = Math.min(availW / BASE_WIDTH, availH / BASE_HEIGHT);
+
+  currentStageScale = scale;
+  state.isPortrait = false;
+  frameEl.classList.remove('is-portrait');
+  frameEl.classList.toggle('is-mobile', isMobileMode());
+  frameEl.classList.toggle('is-pwa', standalone);
+  frameEl.classList.toggle('is-phone-pwa', phonePwa);
+  stageEl.style.setProperty('--scale', scale.toFixed(6));
+  syncCanvasResolution(scale);
+
+  // Show subtle non-blocking landscape guidance ONLY in outer bottom letterbox margin when portrait
+  const hintEl = $('orientation-hint');
+  if (hintEl) {
+    const renderedH = BASE_HEIGHT * scale;
+    const bottomLetterbox = (availH - renderedH) * 0.5;
+    const showPortraitHint = availH > availW * 1.05 && bottomLetterbox >= 42;
+    hintEl.textContent = phonePwa
+      ? '↻ 端末を横向きにしてください'
+      : '↻ 横画面（LANDSCAPE）でのプレイをおすすめします';
+    hintEl.hidden = !showPortraitHint;
+  }
+
+  const isPlayable = state.mode === 'play' && !manualPause && !calibOpen && !auditionOpen && !pwaGuideOpen;
   $('touch').hidden = true;
   $('wave-dock').hidden = !isPlayable;
-  $('footer-help').textContent = isMob
+  $('footer-help').textContent = isMobileMode()
     ? '流れてくるコマンドが左の枠に重なったら下の5ボタンをタップ'
     : '← ↓ ↑ → ＆ SPACE で街の楽器を演奏　／　⚙ 調整 で判定オフセット設定';
 
-  const shouldPause = active() && (manualPause || calibOpen || auditionOpen);
+  const shouldPause = active() && (manualPause || calibOpen || auditionOpen || pwaGuideOpen);
   if (shouldPause !== pauseIntent) {
     pauseIntent = shouldPause;
     clearInput();
     syncPause();
   }
+}
+
+function scheduleFit() {
+  if (fitRafId) return;
+  fitRafId = requestAnimationFrame(() => {
+    fitRafId = 0;
+    fit();
+  });
+}
+
+function scheduleFitDeferred() {
+  clearInput();
+  scheduleFit();
+  setTimeout(scheduleFit, 90);
+  setTimeout(scheduleFit, 280);
 }
 
 async function syncPause() {
@@ -479,28 +556,135 @@ function setManualPause(on) {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && state.mode === 'play' && !manualPause) {
+  if (document.hidden) {
+    clearInput();
+    if (state.mode === 'play' && !manualPause) {
+      setManualPause(true);
+    }
+  } else {
+    scheduleFitDeferred();
+  }
+});
+
+window.addEventListener('pagehide', () => {
+  clearInput();
+  if (state.mode === 'play' && !manualPause) {
     setManualPause(true);
   }
 });
 
-new ResizeObserver(fit).observe($('frame'));
-window.visualViewport?.addEventListener('resize', fit);
-for (const q of [mobile, portrait]) q.addEventListener('change', fit);
-
-$('full').hidden = !document.fullscreenEnabled || !document.documentElement.requestFullscreen;
-$('full').onclick = async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await document.documentElement.requestFullscreen();
-  } catch {
-    $('full').hidden = true;
-  }
-};
-document.addEventListener('fullscreenchange', () => {
-  $('full').textContent = '⛶';
-  fit();
+window.addEventListener('pageshow', () => {
+  scheduleFitDeferred();
+  if (isSmartphonePwa()) tryLockLandscape();
 });
+
+const viewportResizeObserver = new ResizeObserver(scheduleFit);
+viewportResizeObserver.observe($('frame'));
+viewportResizeObserver.observe($('stage-slot'));
+window.addEventListener('resize', scheduleFit);
+window.addEventListener('orientationchange', scheduleFitDeferred);
+screen.orientation?.addEventListener?.('change', scheduleFitDeferred);
+window.visualViewport?.addEventListener('resize', scheduleFit);
+window.visualViewport?.addEventListener('scroll', scheduleFit);
+for (const q of [mobile, portrait]) q.addEventListener('change', scheduleFitDeferred);
+
+// Prevent unintended pinch-zoom / gesture zoom on touch devices while preserving button & modal interactions
+for (const evt of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(evt, e => e.preventDefault(), { passive: false });
+}
+document.addEventListener('wheel', e => {
+  if (e.ctrlKey) e.preventDefault();
+}, { passive: false });
+
+// --- Cross-Browser Fullscreen API & Standalone Web App Controller ---
+const fullscreenButtons = [...document.querySelectorAll('[data-fullscreen-toggle]')];
+
+const getFullscreenElement = () => document.fullscreenElement || document.webkitFullscreenElement || null;
+const isFullscreenApiSupported = () => {
+  const el = document.documentElement;
+  const enabled = document.fullscreenEnabled ?? document.webkitFullscreenEnabled ?? true;
+  return Boolean(enabled && (el.requestFullscreen || el.webkitRequestFullscreen));
+};
+
+function showFullscreenNotice(message, durationMs = 4200) {
+  const noticeEl = $('fullscreen-notice');
+  if (!noticeEl) return;
+  noticeEl.textContent = message;
+  noticeEl.hidden = false;
+  clearTimeout(fsNoticeTimer);
+  fsNoticeTimer = setTimeout(() => {
+    noticeEl.hidden = true;
+  }, durationMs);
+}
+
+function syncFullscreenUI() {
+  const activeFs = Boolean(getFullscreenElement());
+  $('frame').classList.toggle('is-fullscreen', activeFs);
+  const label = activeFs ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
+  const titleText = activeFs ? '全画面表示を解除' : '全画面表示に切替';
+  for (const btn of fullscreenButtons) {
+    btn.setAttribute('aria-pressed', String(activeFs));
+    btn.title = titleText;
+    const labelEl = btn.querySelector('.fs-label');
+    if (labelEl) labelEl.textContent = label;
+  }
+}
+
+async function toggleFullscreen(triggerBtn = null) {
+  try {
+    if (getFullscreenElement()) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) await document.webkitExitFullscreen();
+    } else if (isFullscreenApiSupported()) {
+      const target = document.documentElement;
+      if (target.requestFullscreen) {
+        try {
+          await target.requestFullscreen({ navigationUI: 'hide' });
+        } catch {
+          await target.requestFullscreen();
+        }
+      } else if (target.webkitRequestFullscreen) {
+        await target.webkitRequestFullscreen();
+      }
+      if (isMobileMode()) tryLockLandscape();
+    } else if (isPwaStandalone()) {
+      showFullscreenNotice('ホーム画面Webアプリとして全画面表示中です');
+    } else if (isIOSDevice()) {
+      showFullscreenNotice('iPhoneでは「共有 → ホーム画面に追加」から全画面Webアプリとして起動できます（通常表示でもそのままプレイ可能）', 5200);
+    } else {
+      showFullscreenNotice('このブラウザーでは全画面表示を利用できません（通常表示のまま問題なくプレイできます）');
+    }
+  } catch {
+    if (isIOSDevice()) {
+      showFullscreenNotice('iPhoneでは「共有 → ホーム画面に追加」から全画面表示できます（通常表示でもそのままプレイ可能）', 5200);
+    } else {
+      showFullscreenNotice('全画面表示に切り替えられませんでした（通常表示のまま問題なくプレイできます）');
+    }
+  } finally {
+    syncFullscreenUI();
+    scheduleFitDeferred();
+    triggerBtn?.blur?.();
+    if (active() && !manualPause && !calibOpen && !auditionOpen) focusGameStage();
+  }
+}
+
+for (const btn of fullscreenButtons) {
+  btn.onclick = () => toggleFullscreen(btn);
+}
+
+for (const evt of ['fullscreenchange', 'webkitfullscreenchange']) {
+  document.addEventListener(evt, () => {
+    syncFullscreenUI();
+    scheduleFitDeferred();
+  });
+}
+for (const evt of ['fullscreenerror', 'webkitfullscreenerror']) {
+  document.addEventListener(evt, () => {
+    syncFullscreenUI();
+    showFullscreenNotice('全画面表示に切り替えられませんでした（通常表示のまま問題なくプレイできます）');
+  });
+}
+syncFullscreenUI();
 
 function muteLabel() {
   $('mute').textContent = progress.muted ? '🔇' : '🔊';
@@ -1432,6 +1616,13 @@ function flashOrbPress(lane) {
 }
 
 window.addEventListener('keydown', e => {
+  if (pwaGuideOpen) {
+    if (e.code === 'Escape' || e.key === 'Escape') {
+      e.preventDefault();
+      closePwaGuideModal();
+    }
+    return;
+  }
   // Calibration modal tap support (SPACE records tap while metronome running, ESC closes)
   if (calibOpen) {
     if (e.code === 'Escape' || e.key === 'Escape') {
@@ -2415,9 +2606,8 @@ function frame(now) {
       s.py += (laneY[s.lane] - s.py) * Math.min(1, dt * 20);
 
       const { viewW, maxCam } = cameraMetrics('play', stage.length);
-      const port = isPortraitMode();
       const anchorX = s.dash ? s.dash.toX : s.x;
-      const desiredLookahead = port ? s.facing * 14 : s.facing * 48;
+      const desiredLookahead = s.facing * 48;
       s.lookahead += (desiredLookahead - s.lookahead) * Math.min(1, dt * 6);
       const targetCam = Math.max(0, Math.min(maxCam, anchorX - viewW * 0.5 + s.lookahead));
       s.camera += (targetCam - s.camera) * Math.min(1, dt * 9);
@@ -2435,7 +2625,185 @@ function frame(now) {
   }
 }
 
+// --- PWA Install Guide, Safe Auto-Update, Offline Indicator & Save Data Transfer ---
+function openPwaGuideModal(kind = 'ios-guide') {
+  pwaGuideOpen = true;
+  const titleEl = $('pwa-guide-title');
+  const bodyEl = $('pwa-guide-body');
+  const steps = kind === 'ios-guide'
+    ? [
+        'Safariのツールバーにある「共有」ボタン（四角から上矢印）をタップします。',
+        'メニューを下にスクロールして「ホーム画面に追加」を選択します。',
+        '右上の「追加」をタップするとホーム画面にSTREET JAMのアイコンが作成され、アドレスバーなしの横画面アプリとして起動できます。'
+      ]
+    : [
+        'ブラウザのアドレスバー右端にあるインストールアイコン、またはブラウザメニュー（⋮ / ⋯）を開きます。',
+        '「アプリをインストール」または「ホーム画面に追加」を選択してインストールを完了してください。',
+        '対応していないブラウザ環境でも、そのまま通常のブラウザゲームとして快適にプレイできます。'
+      ];
+  if (titleEl) {
+    titleEl.textContent = kind === 'ios-guide'
+      ? 'iPhone / iPad でホーム画面に追加'
+      : 'アプリとしてインストールする方法';
+  }
+  if (bodyEl) {
+    bodyEl.replaceChildren(...steps.map((text, idx) => {
+      const row = document.createElement('div');
+      row.className = 'pwa-guide-step';
+      const num = document.createElement('b');
+      num.textContent = String(idx + 1);
+      const span = document.createElement('span');
+      span.textContent = text;
+      row.append(num, span);
+      return row;
+    }));
+  }
+  $('pwa-install-modal').hidden = false;
+  fit();
+}
+
+function closePwaGuideModal() {
+  pwaGuideOpen = false;
+  $('pwa-install-modal').hidden = true;
+  fit();
+  if (active() && !manualPause && !calibOpen && !auditionOpen) focusGameStage();
+}
+
+$('pwa-guide-close').onclick = () => closePwaGuideModal();
+
+function syncPwaUI(pwaState) {
+  if (!pwaState) return;
+  $('offline-badge').hidden = pwaState.isOnline;
+  const installBtns = document.querySelectorAll('[data-pwa-install]');
+  for (const btn of installBtns) {
+    btn.hidden = pwaState.isStandalone || pwaState.isInstalled;
+  }
+  const offEl = $('pwa-offline-status');
+  if (offEl) {
+    if (!pwaState.isOnline) {
+      offEl.textContent = 'オフライン稼働中';
+    } else if (pwaState.offlineProgress?.ready) {
+      offEl.textContent = `オフライン準備完了 (${pwaState.offlineProgress.cached}/${pwaState.offlineProgress.total})`;
+    } else if (pwaState.offlineProgress?.total > 0) {
+      const pct = Math.round((pwaState.offlineProgress.cached / pwaState.offlineProgress.total) * 100);
+      offEl.textContent = `オフライン用データ取得中 ${pct}%`;
+    } else {
+      offEl.textContent = 'オンライン（自動キャッシュ待機）';
+    }
+  }
+  fit();
+}
+
+pwa = createPwaController({
+  isSafeToNotifyUpdate: () => !active() && !updateBannerDismissed,
+  onStateChange: syncPwaUI,
+  onUpdateReady: () => {
+    if (!active() && !updateBannerDismissed) {
+      $('pwa-update-banner').hidden = false;
+    }
+  }
+});
+
+for (const btn of document.querySelectorAll('[data-pwa-install]')) {
+  btn.onclick = async () => {
+    music.playUI('click');
+    const res = await pwa.triggerInstall();
+    if (res.status === 'accepted') {
+      showFullscreenNotice('STREET JAM をアプリとしてインストールしました ✦');
+    } else if (res.status === 'ios-guide' || res.status === 'manual-guide') {
+      openPwaGuideModal(res.status);
+    }
+  };
+}
+
+$('pwa-update-apply').onclick = () => {
+  $('pwa-update-text').textContent = '最新バージョンを適用しています...';
+  $('pwa-update-apply').disabled = true;
+  if (!pwa.applyPendingUpdate()) {
+    window.location.reload();
+  }
+};
+
+$('pwa-update-later').onclick = () => {
+  updateBannerDismissed = true;
+  $('pwa-update-banner').hidden = true;
+};
+
+$('pwa-check-update').onclick = async () => {
+  const statusEl = $('pwa-offline-status');
+  if (!navigator.onLine) {
+    if (statusEl) statusEl.textContent = 'オフラインのため更新確認不可';
+    return;
+  }
+  if (statusEl) statusEl.textContent = '最新版を確認中...';
+  const found = await pwa.checkForUpdate(true);
+  if (found || pwa.getState().updateAvailable) {
+    updateBannerDismissed = false;
+    if (statusEl) statusEl.textContent = '新バージョンを検知しました！';
+    if (!active()) $('pwa-update-banner').hidden = false;
+  } else {
+    if (statusEl) statusEl.textContent = '現在最新バージョンです ✓';
+  }
+};
+
+// Save Data Export / Import (protects progress across iOS Safari <-> PWA and devices)
+$('save-export-btn').onclick = async () => {
+  const statusEl = $('save-backup-status');
+  try {
+    const payload = exportSaveBackup(progress);
+    const blob = new Blob([payload], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'street-jam-save.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(payload).catch(() => {});
+    }
+    if (statusEl) statusEl.textContent = '書き出し完了 (JSON保存)';
+  } catch {
+    if (statusEl) statusEl.textContent = '書き出しに失敗しました';
+  }
+};
+
+$('save-import-btn').onclick = () => {
+  $('save-import-file').value = '';
+  $('save-import-file').click();
+};
+
+$('save-import-file').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  const statusEl = $('save-backup-status');
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const restoredSave = importSaveBackup(text);
+    if (!restoredSave) {
+      if (statusEl) statusEl.textContent = '無効なセーブファイルです';
+      return;
+    }
+    for (const k of Object.keys(records)) delete records[k];
+    Object.assign(records, restoredSave.records);
+    Object.assign(settings, restoredSave.settings);
+    progress.muted = restoredSave.muted;
+    music.mute(progress.muted);
+    music.setMix(settings);
+    muteLabel();
+    syncCalibUI();
+    persist();
+    if (state.mode === 'select') selectStage(selected);
+    if (statusEl) statusEl.textContent = 'セーブデータを復元しました ✓';
+  } catch {
+    if (statusEl) statusEl.textContent = '読み込みに失敗しました';
+  }
+});
+
 if ($('app-version')) $('app-version').textContent = APP_VERSION;
 if ($('footer-version')) $('footer-version').textContent = APP_VERSION;
-fit();
+window.__streetJamViewport = { BASE_WIDTH, BASE_HEIGHT, clientToStagePoint, getScale: () => currentStageScale };
+pwa.init();
+show('title');
 requestAnimationFrame(frame);

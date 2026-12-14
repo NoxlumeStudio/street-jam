@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="STREET JAM">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#170e2e"/>
+      <stop offset="100%" stop-color="#09061a"/>
+    </linearGradient>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#dcff54"/>
+      <stop offset="50%" stop-color="#48f3ff"/>
+      <stop offset="100%" stop-color="#ff4fa8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="64" y="168" width="256" height="196" rx="28" fill="#ff4fa8" stroke="#120920" stroke-width="14"/>
+  <rect x="116" y="124" width="152" height="44" rx="14" fill="none" stroke="#48f3ff" stroke-width="18"/>
+  <circle cx="144" cy="276" r="52" fill="#120920" stroke="#dcff54" stroke-width="12"/>
+  <circle cx="144" cy="276" r="18" fill="#48f3ff"/>
+  <rect x="218" y="242" width="76" height="84" rx="8" fill="#fff7fc" stroke="#120920" stroke-width="10"/>
+  <path d="M326 112v218c-16-8-38-6-56 6-26 18-32 50-14 70s54 22 80 4c20-14 30-36 30-58V176l74 28v-56l-114-36z" fill="url(#neon)" stroke="#120920" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M406 86l14 42 42 14-42 14-14 42-14-42-42-14 42-14z" fill="#dcff54" stroke="#120920" stroke-width="10" stroke-linejoin="round"/>
+</svg>
