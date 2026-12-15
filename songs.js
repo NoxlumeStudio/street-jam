@@ -1,4 +1,4 @@
-// STREET JAM Ver.4.0 — Music-First Single Source of Truth (12 Full Original Songs, 20 Routes)
+// ビート横丁 Ver.4.0 — Music-First Single Source of Truth (12 Full Original Songs, 20 Routes)
 // Every musical event AND every playable note is compiled from one shared integer-tick timeline.
 // 1 bar = 16 ticks (16th-note grid), 1 beat = 4 ticks, 4/4 time signature.
 

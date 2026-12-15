@@ -120,7 +120,7 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`STREET JAM server running at http://${HOST}:${PORT}`);
+  console.log(`ビート横丁 server running at http://${HOST}:${PORT}`);
 });
 
 for (const signal of ['SIGINT', 'SIGTERM']) {

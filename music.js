@@ -1,4 +1,4 @@
-// STREET JAM Ver.4.0 — Event-Driven Multi-Genre Web Audio Synthesizer & 4-Bus Stem Mixer
+// ビート横丁 Ver.4.0 — Event-Driven Multi-Genre Web Audio Synthesizer & 4-Bus Stem Mixer
 // Designed for Music-First real-time player instrument performance, clean stem mixing,
 // zero-clip dynamics protection, instant teardown on stop/seek, and output latency reporting.
 

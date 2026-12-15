@@ -1,4 +1,4 @@
-// STREET JAM Ver.4.0 — Separated Version Management, Calibration Settings, Per-Route Records & Unmet Condition Analysis
+// ビート横丁 Ver.4.0 — Separated Version Management, Calibration Settings, Per-Route Records & Unmet Condition Analysis
 
 export const APP_VERSION = 'Ver.4.0';
 export const AUDIO_ENGINE_VERSION = '4.0.0';

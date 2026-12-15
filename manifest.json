@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "STREET JAM — Nox Lume Studio",
-  "short_name": "STREET JAM",
-  "description": "4地区の街を楽器にする、Nox Lume Studioのストリートリズムアクション",
+  "name": "ビート横丁 — Tovrinea Studio",
+  "short_name": "ビート横丁",
+  "description": "4地区の街を楽器にする、Tovrinea Studioのストリートリズムアクション",
   "lang": "ja",
   "dir": "ltr",
   "start_url": "./?source=pwa",

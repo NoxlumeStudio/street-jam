@@ -1,4 +1,4 @@
-// STREET JAM Ver.4.0 — Music-First Song Timeline, Live Instrument Performance,
+// ビート横丁 Ver.4.0 — Music-First Song Timeline, Live Instrument Performance,
 // Calibration & Mix Settings, Per-Route Saves, and Test Mode Audition & Chart Lab.
 
 import { areas, stages, roles, laneY } from './world.js';
@@ -418,7 +418,7 @@ const show = mode => {
     $('tutorial-cue').hidden = true;
     $('link-notice').hidden = true;
   }
-  $('district').textContent = mode === 'title' ? 'NOX LUME CITY' : areas[state.stage.area].name;
+  $('district').textContent = mode === 'title' ? 'ビート横丁' : areas[state.stage.area].name;
   if (isPlaying) {
     $('pwa-update-banner').hidden = true;
   } else {
@@ -2634,7 +2634,7 @@ function openPwaGuideModal(kind = 'ios-guide') {
     ? [
         'Safariのツールバーにある「共有」ボタン（四角から上矢印）をタップします。',
         'メニューを下にスクロールして「ホーム画面に追加」を選択します。',
-        '右上の「追加」をタップするとホーム画面にSTREET JAMのアイコンが作成され、アドレスバーなしの横画面アプリとして起動できます。'
+        '右上の「追加」をタップするとホーム画面に「ビート横丁」のアイコンが作成され、アドレスバーなしの横画面アプリとして起動できます。'
       ]
     : [
         'ブラウザのアドレスバー右端にあるインストールアイコン、またはブラウザメニュー（⋮ / ⋯）を開きます。',
@@ -2709,7 +2709,7 @@ for (const btn of document.querySelectorAll('[data-pwa-install]')) {
     music.playUI('click');
     const res = await pwa.triggerInstall();
     if (res.status === 'accepted') {
-      showFullscreenNotice('STREET JAM をアプリとしてインストールしました ✦');
+      showFullscreenNotice('「ビート横丁」をアプリとしてインストールしました ✦');
     } else if (res.status === 'ios-guide' || res.status === 'manual-guide') {
       openPwaGuideModal(res.status);
     }

@@ -1,7 +1,7 @@
 {
   "appId": "street-jam",
   "cachePrefix": "street-jam-pwa-",
-  "version": "v4.0-244ff6fc1b",
+  "version": "v4.0-322f7b41be",
   "coreFiles": [
     "./",
     "./index.html",

@@ -1,4 +1,4 @@
-# STREET JAM — Nox Lume Studio
+# ビート横丁 — Tovrinea Studio
 
 街そのものを楽器として演奏し、色彩と音楽を取り戻すリズムアクションゲームです。  
 通常のブラウザゲームとしての公開（GitHub Pages）を維持したまま、スマートフォン・タブレット・PC へアプリとしてインストールできる **PWA（Progressive Web App）** に対応しています。
@@ -38,7 +38,7 @@ npm run lint
 | `art.js` / `music.js` / `songs.js` / `world.js` | スプライト描画・Web Audio 楽曲エンジン・譜面・ステージデータ |
 | `progress.js` | セーブデータ保存（`localStorage`）・JSON バックアップ出力 / 復元 |
 | `pwa.js` | インストール誘導・Service Worker 登録・安全な自動アップデート通知・PWA / 端末判定・横向きロック補助 |
-| `sw.js` | STREET JAM 専用 Service Worker（原子的プリキャッシュ・安全なバージョン更新・オフライン応答・キャッシュ分離） |
+| `sw.js` | ビート横丁 専用 Service Worker（原子的プリキャッシュ・安全なバージョン更新・オフライン応答・キャッシュ分離） |
 | `manifest.json` | Web App Manifest（GitHub Pages サブディレクトリ対応の相対パス構成） |
 | `pwa-assets.json` | `npm run pwa:sync` により自動生成されるコアファイル・画像アセット一覧とバージョン情報 |
 | `icons/` | アプリアイコン一式（`icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`） |

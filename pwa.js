@@ -1,4 +1,4 @@
-// STREET JAM — PWA Lifecycle Manager
+// ビート横丁 — PWA Lifecycle Manager
 // Handles install prompt, iOS/Android/PC environment detection, landscape lock,
 // safe non-interruptive auto-updates, and offline readiness status.
 

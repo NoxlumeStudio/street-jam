@@ -1,9 +1,9 @@
-// STREET JAM — Scoped PWA Service Worker (GitHub Pages Subdirectory & Multi-Game Safe)
+// ビート横丁 — Scoped PWA Service Worker (GitHub Pages Subdirectory & Multi-Game Safe)
 // Cache version & core file list are automatically synced by scripts/update-pwa-manifest.mjs (npm run build / npm run pwa:sync).
 
 const GAME_ID = 'street-jam';
 const CACHE_PREFIX = 'street-jam-pwa-';
-const APP_CACHE_VERSION = 'v4.0-244ff6fc1b';
+const APP_CACHE_VERSION = 'v4.0-322f7b41be';
 const CORE_CACHE = `${CACHE_PREFIX}core-${APP_CACHE_VERSION}`;
 const ASSET_CACHE = `${CACHE_PREFIX}assets-${APP_CACHE_VERSION}`;
 const FONT_CACHE = `${CACHE_PREFIX}fonts-v1`;
@@ -158,7 +158,7 @@ self.addEventListener('activate', event => {
       const names = await caches.keys();
       await Promise.all(
         names
-          // STRICT MULTI-GAME ISOLATION: ONLY delete caches belonging to STREET JAM!
+          // STRICT MULTI-GAME ISOLATION: ONLY delete caches belonging to ビート横丁 (street-jam)!
           .filter(name => name.startsWith(CACHE_PREFIX) && !keep.has(name))
           .map(name => caches.delete(name))
       );
@@ -207,7 +207,7 @@ async function handleNavigation(request) {
     }
     return resp;
   } catch {
-    return new Response('Offline — STREET JAM cached shell unavailable.', {
+    return new Response('Offline — ビート横丁 cached shell unavailable.', {
       status: 503,
       headers: { 'Content-Type': 'text/plain; charset=utf-8' }
     });

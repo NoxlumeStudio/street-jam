@@ -10,7 +10,7 @@
   --gold: #ffe95c;
   --paper: #fff7fc;
   --muted: #cabdd6;
-  --font-display: 'Archivo Black', Impact, 'Arial Black', sans-serif;
+  --font-display: 'Archivo Black', 'M PLUS Rounded 1c', 'Hiragino Kaku Gothic ProN', Impact, 'Arial Black', sans-serif;
   --font-body: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
@@ -1198,9 +1198,9 @@ h1 {
   position: relative;
   font-family: var(--font-display);
   font-weight: 900;
-  font-size: 112px;
-  line-height: 0.84;
-  letter-spacing: -0.04em;
+  font-size: 96px;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
   margin: 6px 0 20px;
   transform: skewX(-9deg);
   color: #ffffff;
