@@ -3,7 +3,7 @@
 
 const GAME_ID = 'street-jam';
 const CACHE_PREFIX = 'street-jam-pwa-';
-const APP_CACHE_VERSION = 'v4.0-322f7b41be';
+const APP_CACHE_VERSION = 'v4.0-74286af280';
 const CORE_CACHE = `${CACHE_PREFIX}core-${APP_CACHE_VERSION}`;
 const ASSET_CACHE = `${CACHE_PREFIX}assets-${APP_CACHE_VERSION}`;
 const FONT_CACHE = `${CACHE_PREFIX}fonts-v1`;
@@ -22,6 +22,7 @@ const CORE_FILES = [
   './manifest.json',
   './pwa-assets.json',
   './icons/icon.svg',
+  './icons/favicon-32.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',

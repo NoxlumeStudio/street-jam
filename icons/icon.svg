@@ -1,21 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="ビート横丁">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#170e2e"/>
-      <stop offset="100%" stop-color="#09061a"/>
+      <stop offset="0%" stop-color="#140d28"/>
+      <stop offset="100%" stop-color="#0b0818"/>
     </linearGradient>
-    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#dcff54"/>
-      <stop offset="50%" stop-color="#48f3ff"/>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ff4fa8"/>
+      <stop offset="52%" stop-color="#48f3ff"/>
+      <stop offset="100%" stop-color="#dcff54"/>
+    </linearGradient>
+    <linearGradient id="noteGrad" x1="0" y1="0" x2="1" y2="0.6">
+      <stop offset="0%" stop-color="#48f3ff"/>
+      <stop offset="45%" stop-color="#dcff54"/>
       <stop offset="100%" stop-color="#ff4fa8"/>
     </linearGradient>
   </defs>
   <rect width="512" height="512" rx="96" fill="url(#bg)"/>
-  <rect x="64" y="168" width="256" height="196" rx="28" fill="#ff4fa8" stroke="#120920" stroke-width="14"/>
-  <rect x="116" y="124" width="152" height="44" rx="14" fill="none" stroke="#48f3ff" stroke-width="18"/>
-  <circle cx="144" cy="276" r="52" fill="#120920" stroke="#dcff54" stroke-width="12"/>
-  <circle cx="144" cy="276" r="18" fill="#48f3ff"/>
-  <rect x="218" y="242" width="76" height="84" rx="8" fill="#fff7fc" stroke="#120920" stroke-width="10"/>
-  <path d="M326 112v218c-16-8-38-6-56 6-26 18-32 50-14 70s54 22 80 4c20-14 30-36 30-58V176l74 28v-56l-114-36z" fill="url(#neon)" stroke="#120920" stroke-width="14" stroke-linejoin="round"/>
-  <path d="M406 86l14 42 42 14-42 14-14 42-14-42-42-14 42-14z" fill="#dcff54" stroke="#120920" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Yokocho lantern top loop & caps -->
+  <circle cx="256" cy="96" r="24" fill="none" stroke="#ff4fa8" stroke-width="18"/>
+  <rect x="196" y="116" width="120" height="32" rx="12" fill="#0d0916" stroke="url(#rim)" stroke-width="14"/>
+  <rect x="196" y="388" width="120" height="32" rx="12" fill="#0d0916" stroke="url(#rim)" stroke-width="14"/>
+  <!-- Lantern body -->
+  <rect x="136" y="142" width="240" height="252" rx="76" fill="#0d0916" stroke="url(#rim)" stroke-width="18"/>
+  <!-- Equalizer beat bars inside lantern -->
+  <g rx="4">
+    <rect x="168" y="274" width="32" height="16" rx="4" fill="#ff4fa8"/>
+    <rect x="168" y="300" width="32" height="16" rx="4" fill="#ff4fa8"/>
+    <rect x="168" y="326" width="32" height="16" rx="4" fill="#ff4fa8"/>
+    <rect x="212" y="248" width="32" height="16" rx="4" fill="#48f3ff"/>
+    <rect x="212" y="274" width="32" height="16" rx="4" fill="#48f3ff"/>
+    <rect x="212" y="300" width="32" height="16" rx="4" fill="#48f3ff"/>
+    <rect x="212" y="326" width="32" height="16" rx="4" fill="#48f3ff"/>
+    <rect x="256" y="274" width="32" height="16" rx="4" fill="#dcff54"/>
+    <rect x="256" y="300" width="32" height="16" rx="4" fill="#dcff54"/>
+    <rect x="256" y="326" width="32" height="16" rx="4" fill="#dcff54"/>
+    <rect x="300" y="230" width="32" height="16" rx="4" fill="#dcff54"/>
+    <rect x="300" y="256" width="32" height="16" rx="4" fill="#dcff54"/>
+    <rect x="300" y="282" width="32" height="16" rx="4" fill="#dcff54"/>
+    <rect x="300" y="308" width="32" height="16" rx="4" fill="#dcff54"/>
+    <rect x="300" y="334" width="32" height="16" rx="4" fill="#dcff54"/>
+  </g>
+  <!-- Bottom glowing rib -->
+  <path d="M174 364h164" stroke="#ff4fa8" stroke-width="14" stroke-linecap="round"/>
+  <!-- Bold beamed eighth note fused over top of lantern -->
+  <path d="M228 228v-86l102-26v86" fill="none" stroke="#0d0916" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M228 228v-86l102-26v86" fill="none" stroke="url(#noteGrad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="206" cy="232" rx="30" ry="22" transform="rotate(-16 206 232)" fill="#48f3ff" stroke="#0d0916" stroke-width="10"/>
+  <ellipse cx="308" cy="206" rx="30" ry="22" transform="rotate(-16 308 206)" fill="#ff4fa8" stroke="#0d0916" stroke-width="10"/>
+  <!-- Signature four-point star sparkle -->
+  <path d="M406 86l13 38 38 13-38 13-13 38-13-38-38-13 38-13z" fill="#ffe95c"/>
 </svg>

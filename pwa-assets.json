@@ -1,7 +1,7 @@
 {
   "appId": "street-jam",
   "cachePrefix": "street-jam-pwa-",
-  "version": "v4.0-322f7b41be",
+  "version": "v4.0-74286af280",
   "coreFiles": [
     "./",
     "./index.html",
@@ -16,6 +16,7 @@
     "./manifest.json",
     "./pwa-assets.json",
     "./icons/icon.svg",
+    "./icons/favicon-32.png",
     "./icons/icon-192.png",
     "./icons/icon-512.png",
     "./icons/icon-maskable-512.png",

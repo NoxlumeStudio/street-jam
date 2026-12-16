@@ -10,7 +10,7 @@
   "display": "standalone",
   "display_override": ["fullscreen", "standalone", "minimal-ui"],
   "orientation": "landscape",
-  "background_color": "#0d0916",
+  "background_color": "#0b0a1c",
   "theme_color": "#0d0916",
   "categories": ["games", "music"],
   "icons": [

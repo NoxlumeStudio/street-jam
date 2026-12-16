@@ -21,6 +21,7 @@ const CORE_FILES = [
   './manifest.json',
   './pwa-assets.json',
   './icons/icon.svg',
+  './icons/favicon-32.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
